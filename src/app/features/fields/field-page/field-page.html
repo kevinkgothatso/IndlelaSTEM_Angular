@@ -1,0 +1,34 @@
+@if (field.isLoading()) {
+  <mat-spinner diameter="40" />
+} @else if (field.hasValue()) {
+  @let page = field.value();
+  <nav class="breadcrumb" aria-label="Breadcrumb">
+    <a routerLink="/home">Home</a>
+    <mat-icon aria-hidden="true">chevron_right</mat-icon>
+    <span aria-current="page">{{ page.name }}</span>
+  </nav>
+
+  <h1 class="section-title">{{ page.name }}</h1>
+  <p class="page-intro">{{ page.description }}</p>
+
+  @if (page.specializations.length === 0) {
+    <p class="state-message">Specializations for {{ page.name }} are coming soon.</p>
+  } @else {
+    <h2 class="list-heading">Specializations</h2>
+    <div class="card-grid">
+      @for (spec of page.specializations; track spec.slug) {
+        <article class="info-card" [class.unavailable]="!spec.hasContent">
+          <h3>{{ spec.name }}</h3>
+          <p>{{ spec.cardIntro }}</p>
+          @if (spec.hasContent) {
+            <a mat-flat-button class="card-action" [routerLink]="['/specializations', spec.slug]">View</a>
+          } @else {
+            <button mat-flat-button class="card-action" type="button" disabled>Coming soon</button>
+          }
+        </article>
+      }
+    </div>
+  }
+} @else if (field.error()) {
+  <p class="state-message">We could not load this STEM field. Please refresh the page.</p>
+}

@@ -1,0 +1,40 @@
+<h1 class="section-title">
+  @if (auth.user(); as user) {
+    Welcome, {{ user.firstName }}
+  } @else {
+    Explore STEM
+  }
+</h1>
+<p class="page-intro">
+  Choose a STEM field to see its specializations: what you would study, what people do every day
+  at work and the careers each one leads to.
+</p>
+
+@if (fields.isLoading()) {
+  <mat-spinner diameter="40" />
+} @else if (fields.error()) {
+  <p class="state-message">We could not load the STEM fields. Please refresh the page.</p>
+} @else {
+  @let list = fields.value() ?? [];
+  @if (list.length === 0) {
+    <p class="state-message">No STEM fields have been added yet.</p>
+  } @else {
+    <div class="card-grid">
+      @for (field of list; track field.slug) {
+        <article class="info-card" [class.unavailable]="!field.isAvailable">
+          <h2>{{ field.name }}</h2>
+          <p>{{ field.description }}</p>
+          @if (field.isAvailable) {
+            <span class="card-meta">
+              {{ field.specializationCount }}
+              {{ field.specializationCount === 1 ? 'specialization' : 'specializations' }}
+            </span>
+            <a mat-flat-button class="card-action" [routerLink]="['/fields', field.slug]">View</a>
+          } @else {
+            <button mat-flat-button class="card-action" type="button" disabled>Coming soon</button>
+          }
+        </article>
+      }
+    </div>
+  }
+}

@@ -1,0 +1,122 @@
+<mat-sidenav-container class="container">
+  <mat-sidenav
+    mode="over"
+    position="start"
+    [opened]="isSmall() && drawerOpen()"
+    (closedStart)="drawerOpen.set(false)"
+    class="drawer"
+  >
+    <img src="images/indlela-stem-logo-B-light.svg" alt="Indlela STEM" class="drawer-logo" width="644" height="290" />
+    <mat-nav-list>
+      @for (link of mainLinks; track link.path) {
+        <a mat-list-item [routerLink]="link.path" routerLinkActive="active-item" (click)="drawerOpen.set(false)">
+          <mat-icon matListItemIcon>{{ link.icon }}</mat-icon>
+          <span matListItemTitle>{{ link.label }}</span>
+        </a>
+      }
+      <mat-divider />
+      @if (auth.isAuthenticated()) {
+        @for (link of userLinks; track link.path) {
+          <a mat-list-item [routerLink]="link.path" routerLinkActive="active-item" (click)="drawerOpen.set(false)">
+            <mat-icon matListItemIcon>{{ link.icon }}</mat-icon>
+            <span matListItemTitle>{{ link.label }}</span>
+          </a>
+        }
+        @if (auth.isAdmin()) {
+          @for (link of adminLinks; track link.path) {
+            <a mat-list-item [routerLink]="link.path" routerLinkActive="active-item" (click)="drawerOpen.set(false)">
+              <mat-icon matListItemIcon>{{ link.icon }}</mat-icon>
+              <span matListItemTitle>{{ link.label }}</span>
+            </a>
+          }
+        }
+        <a mat-list-item (click)="logout()">
+          <mat-icon matListItemIcon>logout</mat-icon>
+          <span matListItemTitle>Logout</span>
+        </a>
+      } @else {
+        <a mat-list-item routerLink="/login" (click)="drawerOpen.set(false)">
+          <mat-icon matListItemIcon>login</mat-icon>
+          <span matListItemTitle>Login</span>
+        </a>
+        <a mat-list-item routerLink="/register" (click)="drawerOpen.set(false)">
+          <mat-icon matListItemIcon>person_add</mat-icon>
+          <span matListItemTitle>Register</span>
+        </a>
+      }
+    </mat-nav-list>
+  </mat-sidenav>
+
+  <mat-sidenav-content class="page">
+    <header class="navbar">
+      @if (isSmall()) {
+        <button mat-icon-button type="button" aria-label="Open menu" (click)="drawerOpen.set(true)">
+          <mat-icon>menu</mat-icon>
+        </button>
+      }
+
+      <a routerLink="/home" class="brand" aria-label="Indlela STEM home">
+        <img src="images/indlela-stem-logo-B-nav.svg" alt="Indlela STEM" width="644" height="290" />
+      </a>
+
+      @if (!isSmall()) {
+        <nav class="main-links" aria-label="Main">
+          @for (link of mainLinks; track link.path) {
+            <a [routerLink]="link.path" routerLinkActive="active">{{ link.label }}</a>
+          }
+        </nav>
+      }
+
+      <div class="spacer"></div>
+
+      @if (auth.user(); as user) {
+        <button
+          type="button"
+          class="avatar"
+          [matMenuTriggerFor]="accountMenu"
+          [attr.aria-label]="'Account menu for ' + user.firstName"
+        >
+          {{ auth.initials() }}
+        </button>
+        <mat-menu #accountMenu="matMenu" xPosition="before">
+          <div class="menu-header">
+            <span class="menu-name">{{ user.firstName }} {{ user.lastName }}</span>
+            <span class="menu-email">{{ user.email }}</span>
+          </div>
+          <mat-divider />
+          @for (link of userLinks; track link.path) {
+            <a mat-menu-item [routerLink]="link.path">
+              <mat-icon>{{ link.icon }}</mat-icon>
+              <span>{{ link.label }}</span>
+            </a>
+          }
+          @if (auth.isAdmin()) {
+            <mat-divider />
+            @for (link of adminLinks; track link.path) {
+              <a mat-menu-item [routerLink]="link.path">
+                <mat-icon>{{ link.icon }}</mat-icon>
+                <span>{{ link.label }}</span>
+              </a>
+            }
+          }
+          <mat-divider />
+          <button mat-menu-item type="button" (click)="logout()">
+            <mat-icon>logout</mat-icon>
+            <span>Logout</span>
+          </button>
+        </mat-menu>
+      } @else if (!isSmall()) {
+        <a mat-button routerLink="/login" class="nav-button">Login</a>
+        <a mat-flat-button routerLink="/register">Register</a>
+      }
+    </header>
+
+    <main class="content">
+      <router-outlet />
+    </main>
+
+    <footer class="footer">
+      <span>&copy; {{ year }} Indlela STEM. All rights reserved.</span>
+    </footer>
+  </mat-sidenav-content>
+</mat-sidenav-container>

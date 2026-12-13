@@ -1,0 +1,65 @@
+<app-auth-layout heading="Log in" subheading="Welcome back. Log in to continue your journey.">
+  @if (justReset) {
+    <div class="alert success" role="status">
+      <mat-icon>check_circle</mat-icon>
+      <span>Your password has been reset. You can now log in.</span>
+    </div>
+  }
+  @if (error(); as message) {
+    <div class="alert error" role="alert">
+      <mat-icon>error_outline</mat-icon>
+      <span>{{ message }}</span>
+    </div>
+  }
+
+  <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <mat-form-field appearance="outline">
+      <mat-label>Email</mat-label>
+      <input matInput type="email" formControlName="email" autocomplete="email" />
+      <mat-icon matPrefix>mail_outline</mat-icon>
+      @if (form.controls.email.hasError('required')) {
+        <mat-error>Enter your email address.</mat-error>
+      } @else if (form.controls.email.hasError('email')) {
+        <mat-error>Enter a valid email address.</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Password</mat-label>
+      <input
+        matInput
+        [type]="hidePassword() ? 'password' : 'text'"
+        formControlName="password"
+        autocomplete="current-password"
+      />
+      <mat-icon matPrefix>lock_outline</mat-icon>
+      <button
+        mat-icon-button
+        matSuffix
+        type="button"
+        (click)="hidePassword.set(!hidePassword())"
+        [attr.aria-label]="hidePassword() ? 'Show password' : 'Hide password'"
+      >
+        <mat-icon>{{ hidePassword() ? 'visibility' : 'visibility_off' }}</mat-icon>
+      </button>
+      @if (form.controls.password.hasError('required')) {
+        <mat-error>Enter your password.</mat-error>
+      }
+    </mat-form-field>
+
+    <div class="form-options">
+      <mat-checkbox formControlName="rememberMe">Remember me</mat-checkbox>
+      <a routerLink="/forgot-password">Forgot password?</a>
+    </div>
+
+    <button mat-flat-button class="submit" type="submit" [disabled]="submitting()">
+      @if (submitting()) {
+        <mat-spinner diameter="22" />
+      } @else {
+        Log in
+      }
+    </button>
+  </form>
+
+  <p class="switch">New to Indlela STEM? <a routerLink="/register">Create an account</a></p>
+</app-auth-layout>

@@ -1,0 +1,13 @@
+import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+
+/** Shared two-panel frame for the login, register and password pages. */
+@Component({
+  selector: 'app-auth-layout',
+  templateUrl: './auth-layout.html',
+  styleUrl: './auth-layout.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class AuthLayout {
+  readonly heading = input.required<string>();
+  readonly subheading = input<string>('');
+}

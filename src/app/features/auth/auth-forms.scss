@@ -1,0 +1,87 @@
+/* Shared styles for the auth forms. */
+form {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+
+  @media (max-width: 520px) {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+}
+
+.form-options {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: -4px 0 16px;
+}
+
+.submit {
+  height: 48px;
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.alert {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
+  margin-bottom: 20px;
+  border-radius: var(--radius);
+  border-left: 4px solid;
+  line-height: 1.4;
+
+  &.error {
+    background: #fdeeee;
+    border-color: var(--color-tertiary);
+    color: #8f1d1d;
+  }
+
+  &.success {
+    background: #eef0fa;
+    border-color: var(--color-primary);
+    color: var(--color-primary);
+  }
+
+  mat-icon {
+    flex-shrink: 0;
+  }
+}
+
+.switch {
+  margin: 24px 0 0;
+  text-align: center;
+  color: var(--color-text-muted);
+}
+
+.hint-list {
+  margin: 0 0 12px;
+  padding-left: 18px;
+  font-size: 0.85rem;
+  color: var(--color-text-muted);
+}
+
+.privacy {
+  margin: 4px 0 16px;
+
+  mat-error {
+    display: block;
+    padding-left: 12px;
+    font-size: 0.75rem;
+  }
+}
+
+mat-error {
+  white-space: normal;
+}
