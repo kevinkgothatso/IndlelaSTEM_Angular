@@ -65,6 +65,7 @@ export class Shell {
   protected readonly adminLinks: NavLink[] = [
     { label: 'Stats', path: '/admin/stats', icon: 'insights' },
     { label: 'Q and A', path: '/admin/qa', icon: 'edit_note' },
+    { label: 'STEM fields', path: '/admin/reference/fields', icon: 'category' },
   ];
 
   protected logout(): void {

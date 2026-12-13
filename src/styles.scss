@@ -98,3 +98,96 @@ h2 {
 .full-width {
   width: 100%;
 }
+
+/* Responsive card grid (SRS 5.3): 1 column on phones, 2 on tablets, 3 on desktops. */
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+
+  @media (max-width: 1000px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  @media (max-width: 640px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* White card with a coral accent line, a title, text and a button at the bottom. */
+.info-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 24px;
+  background: var(--color-white);
+  border-radius: var(--radius);
+  border-top: 4px solid var(--color-secondary);
+  box-shadow: 0 2px 10px rgba(56, 68, 115, 0.08);
+  transition:
+    box-shadow 0.15s ease,
+    transform 0.15s ease;
+
+  &:hover {
+    box-shadow: var(--shadow);
+    transform: translateY(-2px);
+  }
+
+  &.unavailable {
+    border-top-color: var(--color-secondary-alt);
+  }
+
+  h2,
+  h3 {
+    margin: 0;
+    font-size: 1.5rem;
+  }
+
+  p {
+    flex: 1;
+    margin: 0;
+    color: var(--color-text-muted);
+    line-height: 1.5;
+  }
+
+  .card-meta {
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: var(--color-primary);
+  }
+
+  .card-action {
+    align-self: flex-start;
+  }
+}
+
+.page-intro {
+  margin: 8px 0 32px;
+  max-width: 720px;
+  color: var(--color-text-muted);
+  line-height: 1.6;
+}
+
+.state-message {
+  padding: 32px;
+  text-align: center;
+  color: var(--color-text-muted);
+  background: var(--color-white);
+  border-radius: var(--radius);
+}
+
+/* Dialog forms */
+.dialog-content {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 8px !important;
+}
+
+.dialog-error {
+  margin: 0 0 8px;
+  padding: 10px 12px;
+  border-left: 4px solid var(--color-tertiary);
+  background: #fdeeee;
+  color: #8f1d1d;
+}

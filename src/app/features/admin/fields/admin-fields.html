@@ -1,0 +1,84 @@
+<div class="header">
+  <div>
+    <h1 class="section-title">STEM fields</h1>
+    <p class="page-intro">
+      Drag the rows to change the order users see. Hidden fields are not shown on the home page.
+      A field with specializations cannot be deleted.
+    </p>
+  </div>
+  <button mat-flat-button type="button" (click)="openDialog()">
+    <mat-icon>add</mat-icon>
+    Add STEM field
+  </button>
+</div>
+
+@if (loading()) {
+  <mat-spinner diameter="40" />
+} @else if (loadError()) {
+  <p class="state-message">
+    We could not load the STEM fields. <button mat-button type="button" (click)="load()">Try again</button>
+  </p>
+} @else if (fields().length === 0) {
+  <p class="state-message">No STEM fields yet. Add the first one.</p>
+} @else {
+  <div class="list" cdkDropList (cdkDropListDropped)="drop($event)" role="list">
+    @for (field of fields(); track field.id) {
+      <div class="row" cdkDrag cdkDragLockAxis="y" role="listitem" [class.hidden-field]="!field.isVisible">
+        <button
+          class="handle"
+          cdkDragHandle
+          type="button"
+          mat-icon-button
+          aria-label="Drag to reorder"
+          matTooltip="Drag to reorder"
+        >
+          <mat-icon>drag_indicator</mat-icon>
+        </button>
+
+        <div class="details">
+          <div class="name-line">
+            <span class="name">{{ field.name }}</span>
+            @if (!field.isVisible) {
+              <span class="tag">Hidden</span>
+            }
+          </div>
+          <p class="description">{{ field.description }}</p>
+          <span class="meta">
+            {{ field.specializationCount }}
+            {{ field.specializationCount === 1 ? 'specialization' : 'specializations' }}
+            @if (field.isVisible) {
+              &middot; <a [routerLink]="['/fields', field.slug]">/fields/{{ field.slug }}</a>
+            }
+          </span>
+        </div>
+
+        <mat-slide-toggle
+          [checked]="field.isVisible"
+          (change)="toggleVisibility(field, $event.checked)"
+          [aria-label]="'Show ' + field.name + ' to users'"
+        >
+          Shown
+        </mat-slide-toggle>
+
+        <div class="actions">
+          <button mat-icon-button type="button" (click)="openDialog(field)" [attr.aria-label]="'Edit ' + field.name" matTooltip="Edit">
+            <mat-icon>edit</mat-icon>
+          </button>
+          <button
+            mat-icon-button
+            type="button"
+            class="delete"
+            (click)="confirmDelete(field)"
+            [disabled]="field.specializationCount > 0"
+            [attr.aria-label]="'Delete ' + field.name"
+            [matTooltip]="field.specializationCount > 0 ? 'Has specializations, so it cannot be deleted' : 'Delete'"
+          >
+            <mat-icon>delete</mat-icon>
+          </button>
+        </div>
+
+        <div class="drag-placeholder" *cdkDragPlaceholder></div>
+      </div>
+    }
+  </div>
+}

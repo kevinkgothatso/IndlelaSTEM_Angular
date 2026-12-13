@@ -1,0 +1,48 @@
+<h2 mat-dialog-title>{{ existing ? 'Edit STEM field' : 'Add STEM field' }}</h2>
+
+<form [formGroup]="form" (ngSubmit)="save()" novalidate>
+  <mat-dialog-content class="dialog-content">
+    @if (error(); as message) {
+      <p class="dialog-error" role="alert">{{ message }}</p>
+    }
+
+    <mat-form-field appearance="outline">
+      <mat-label>Name</mat-label>
+      <input matInput formControlName="name" [maxlength]="nameMax" cdkFocusInitial />
+      <mat-hint align="end">{{ form.controls.name.value.length }} / {{ nameMax }}</mat-hint>
+      @if (form.controls.name.hasError('required')) {
+        <mat-error>Enter a name.</mat-error>
+      } @else if (form.controls.name.hasError('minlength')) {
+        <mat-error>The name must be at least 2 characters.</mat-error>
+      } @else if (form.controls.name.hasError('server')) {
+        <mat-error>{{ form.controls.name.getError('server') }}</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Description</mat-label>
+      <textarea
+        matInput
+        formControlName="description"
+        rows="4"
+        [maxlength]="descriptionMax"
+      ></textarea>
+      <mat-hint>Shown on the STEM field card and page.</mat-hint>
+      <mat-hint align="end">{{ form.controls.description.value.length }} / {{ descriptionMax }}</mat-hint>
+      @if (form.controls.description.hasError('required')) {
+        <mat-error>Enter a description.</mat-error>
+      } @else if (form.controls.description.hasError('server')) {
+        <mat-error>{{ form.controls.description.getError('server') }}</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-checkbox formControlName="isVisible">Show this field to users</mat-checkbox>
+  </mat-dialog-content>
+
+  <mat-dialog-actions align="end">
+    <button mat-button type="button" mat-dialog-close>Cancel</button>
+    <button mat-flat-button type="submit" [disabled]="saving()">
+      {{ saving() ? 'Saving...' : 'Save' }}
+    </button>
+  </mat-dialog-actions>
+</form>
