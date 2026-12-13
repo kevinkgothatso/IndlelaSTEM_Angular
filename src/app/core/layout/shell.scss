@@ -1,0 +1,142 @@
+.container {
+  min-height: 100vh;
+  background: var(--color-surface);
+}
+
+.page {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.navbar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  height: 64px;
+  padding: 0 24px;
+  background: var(--color-secondary-alt);
+  color: var(--color-text);
+}
+
+.brand img {
+  display: block;
+  height: 52px;
+  width: auto;
+}
+
+.main-links {
+  display: flex;
+  gap: 28px;
+
+  a {
+    position: relative;
+    padding: 20px 0;
+    color: var(--color-text);
+    font-weight: 500;
+    text-decoration: none;
+
+    &.active::after,
+    &:hover::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 12px;
+      height: 3px;
+      border-radius: 2px;
+      background: var(--color-primary);
+    }
+  }
+}
+
+.spacer {
+  flex: 1;
+}
+
+.nav-button {
+  color: var(--color-text);
+}
+
+.avatar {
+  width: 40px;
+  height: 40px;
+  border: none;
+  border-radius: 50%;
+  background: var(--color-primary);
+  color: var(--color-white);
+  font: 600 0.95rem var(--font-body);
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: 3px solid var(--color-white);
+    outline-offset: 2px;
+  }
+}
+
+.menu-header {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 8px 16px 12px;
+  line-height: 1.4;
+}
+
+.menu-name {
+  font-weight: 600;
+  color: var(--color-primary);
+}
+
+.menu-email {
+  font-size: 0.8rem;
+  color: var(--color-text-muted);
+}
+
+.content {
+  flex: 1;
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 32px 24px;
+}
+
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 16px 24px;
+  background: var(--color-primary);
+  color: var(--color-white);
+  font-size: 0.85rem;
+
+  a {
+    color: var(--color-white);
+  }
+}
+
+.drawer {
+  width: 260px;
+  padding-top: 12px;
+}
+
+.drawer-logo {
+  display: block;
+  height: 56px;
+  width: auto;
+  margin: 0 16px 8px;
+}
+
+.active-item {
+  background: rgba(159, 168, 223, 0.35);
+}
+
+@media (max-width: 800px) {
+  .navbar {
+    gap: 8px;
+    padding: 0 8px;
+  }
+}

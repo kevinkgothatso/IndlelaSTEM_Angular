@@ -4,11 +4,17 @@ import {
   provideAppInitializer,
   provideBrowserGlobalErrorListeners,
 } from '@angular/core';
-import { provideHttpClient, withFetch, withXsrfConfiguration } from '@angular/common/http';
+import {
+  provideHttpClient,
+  withFetch,
+  withInterceptors,
+  withXsrfConfiguration,
+} from '@angular/common/http';
 import { DateAdapter, MAT_DATE_FORMATS, MAT_DATE_LOCALE } from '@angular/material/core';
 import { provideRouter, withComponentInputBinding } from '@angular/router';
 import { routes } from './app.routes';
 import { AuthService } from './core/auth/auth.service';
+import { authErrorInterceptor } from './core/http/auth-error.interceptor';
 import { DMY_DATE_FORMATS, DmyDateAdapter } from './shared/dmy-date-adapter';
 
 export const appConfig: ApplicationConfig = {
@@ -19,6 +25,7 @@ export const appConfig: ApplicationConfig = {
       withFetch(),
       // The API sets the XSRF-TOKEN cookie; HttpClient sends it back on POST/PUT/DELETE.
       withXsrfConfiguration({ cookieName: 'XSRF-TOKEN', headerName: 'X-XSRF-TOKEN' }),
+      withInterceptors([authErrorInterceptor]),
     ),
     // Dates are shown and typed as dd/MM/yyyy (South African format).
     { provide: DateAdapter, useClass: DmyDateAdapter },

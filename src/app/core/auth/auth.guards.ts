@@ -11,6 +11,16 @@ export const authGuard: CanActivateFn = (_route, state) => {
     : router.createUrlTree(['/login'], { queryParams: { returnUrl: state.url } });
 };
 
+/** Admin screens (FR-AUTH-08). Visitors go to login; users without the Admin role see 403. */
+export const adminGuard: CanActivateFn = (_route, state) => {
+  const auth = inject(AuthService);
+  const router = inject(Router);
+  if (!auth.isAuthenticated()) {
+    return router.createUrlTree(['/login'], { queryParams: { returnUrl: state.url } });
+  }
+  return auth.isAdmin() ? true : router.createUrlTree(['/403']);
+};
+
 /** Login, register and password pages. Logged-in users go straight to the home page. */
 export const guestGuard: CanActivateFn = () => {
   const auth = inject(AuthService);
