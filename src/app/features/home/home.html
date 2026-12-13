@@ -1,0 +1,12 @@
+<header class="navbar">
+  <img src="images/indlela-stem-logo-B-nav.svg" alt="Indlela STEM" class="nav-logo" width="644" height="290" />
+  <button mat-stroked-button type="button" (click)="logout()">
+    <mat-icon>logout</mat-icon>
+    Log out
+  </button>
+</header>
+
+<main class="content">
+  <h1 class="section-title">Welcome, {{ auth.user()?.firstName }}</h1>
+  <p>You are logged in. The STEM fields and specializations will appear here.</p>
+</main>

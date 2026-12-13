@@ -1,18 +1,50 @@
-/* Indlela STEM theme (palette from the Specialization notes) */
+@use '@angular/material' as mat;
+@use './theme-colors' as theme;
+
+/* Indlela STEM theme (SRS section 5.2) */
 :root {
-  --color-primary: #384473; /* navy: headers, sections, primary buttons */
+  --color-primary: #384473; /* navy: headings, primary buttons, links, footer */
   --color-primary-dark: #2a3357;
-  --color-secondary: #ff7566; /* coral: accents, calls to action */
-  --color-secondary-alt: #9fa8df; /* lavender: highlights, focus rings */
-  --color-tertiary: #cf2e2e; /* red: errors, warnings */
+  --color-secondary: #ff7566; /* coral: accents, section markers, progress */
+  --color-secondary-alt: #9fa8df; /* periwinkle: nav bar, chips, highlights */
+  --color-tertiary: #cf2e2e; /* red: errors, fail, destructive actions */
   --color-surface: #f1f1f1; /* light grey: page background */
   --color-white: #ffffff;
-  --color-text: #2b2b2b;
-  --color-text-muted: #6b6f80;
+  --color-text: #1f1f1f;
+  --color-text-muted: #5c6070;
 
   --radius: 8px;
-  --shadow: 0 4px 16px rgba(56, 68, 115, 0.12);
-  --font-family: 'Poppins', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --shadow: 0 8px 32px rgba(56, 68, 115, 0.14);
+  --font-body: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-title: 'DM Serif Display', Georgia, serif;
+}
+
+html {
+  color-scheme: light;
+  @include mat.theme(
+    (
+      color: (
+        primary: theme.$primary-palette,
+        tertiary: theme.$tertiary-palette,
+        theme-type: light,
+      ),
+      typography: (
+        plain-family: var(--font-body),
+        brand-family: var(--font-title),
+      ),
+      density: 0,
+    )
+  );
+
+  // Use the exact brand colours rather than the generated tones.
+  @include mat.theme-overrides(
+    (
+      primary: #384473,
+      on-primary: #ffffff,
+      error: #cf2e2e,
+      surface: #ffffff,
+    )
+  );
 }
 
 *,
@@ -25,11 +57,44 @@ html,
 body {
   margin: 0;
   min-height: 100%;
-  font-family: var(--font-family);
+}
+
+body {
+  font-family: var(--font-body);
   color: var(--color-text);
   background: var(--color-surface);
 }
 
 a {
   color: var(--color-primary);
+  font-weight: 500;
+}
+
+h1,
+h2 {
+  font-family: var(--font-title);
+  font-weight: 400;
+  color: var(--color-primary);
+}
+
+/* Section heading with the red marker bar, as in the portfolio design. */
+.section-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 4px;
+  font-size: 2rem;
+
+  &::before {
+    content: '';
+    width: 36px;
+    height: 5px;
+    border-radius: 2px;
+    background: var(--color-tertiary);
+    flex-shrink: 0;
+  }
+}
+
+.full-width {
+  width: 100%;
 }
