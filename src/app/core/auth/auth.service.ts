@@ -21,6 +21,15 @@ export class AuthService {
   readonly user = this._user.asReadonly();
   readonly isAuthenticated = computed(() => this._user() !== null);
   readonly isAdmin = computed(() => this._user()?.roles.includes('Admin') ?? false);
+  readonly initials = computed(() => {
+    const user = this._user();
+    return user ? `${user.firstName.charAt(0)}${user.lastName.charAt(0)}`.toUpperCase() : '';
+  });
+
+  /** Forget the user locally, e.g. when the API says the session has ended. */
+  clearUser(): void {
+    this._user.set(null);
+  }
 
   /** Called once on start-up: learns who is logged in and gets the XSRF-TOKEN cookie. */
   loadCurrentUser(): Promise<void> {
