@@ -1,0 +1,24 @@
+import { inject } from '@angular/core';
+import { CanActivateFn, Router } from '@angular/router';
+import { AuthService } from './auth.service';
+
+/** Pages that need login. Visitors go to the login page and come back afterwards (FR-AUTH-09). */
+export const authGuard: CanActivateFn = (_route, state) => {
+  const auth = inject(AuthService);
+  const router = inject(Router);
+  return auth.isAuthenticated()
+    ? true
+    : router.createUrlTree(['/login'], { queryParams: { returnUrl: state.url } });
+};
+
+/** Login, register and password pages. Logged-in users go straight to the home page. */
+export const guestGuard: CanActivateFn = () => {
+  const auth = inject(AuthService);
+  const router = inject(Router);
+  return auth.isAuthenticated() ? router.createUrlTree(['/home']) : true;
+};
+
+/** Only follow return URLs inside this app. */
+export function safeReturnUrl(url: string | null | undefined): string {
+  return url && url.startsWith('/') && !url.startsWith('//') ? url : '/home';
+}

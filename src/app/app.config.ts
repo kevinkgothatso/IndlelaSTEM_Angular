@@ -1,12 +1,30 @@
-import { ApplicationConfig, provideBrowserGlobalErrorListeners } from '@angular/core';
-import { provideHttpClient, withFetch } from '@angular/common/http';
-import { provideRouter } from '@angular/router';
+import {
+  ApplicationConfig,
+  inject,
+  provideAppInitializer,
+  provideBrowserGlobalErrorListeners,
+} from '@angular/core';
+import { provideHttpClient, withFetch, withXsrfConfiguration } from '@angular/common/http';
+import { DateAdapter, MAT_DATE_FORMATS, MAT_DATE_LOCALE } from '@angular/material/core';
+import { provideRouter, withComponentInputBinding } from '@angular/router';
 import { routes } from './app.routes';
+import { AuthService } from './core/auth/auth.service';
+import { DMY_DATE_FORMATS, DmyDateAdapter } from './shared/dmy-date-adapter';
 
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
-    provideRouter(routes),
-    provideHttpClient(withFetch()),
+    provideRouter(routes, withComponentInputBinding()),
+    provideHttpClient(
+      withFetch(),
+      // The API sets the XSRF-TOKEN cookie; HttpClient sends it back on POST/PUT/DELETE.
+      withXsrfConfiguration({ cookieName: 'XSRF-TOKEN', headerName: 'X-XSRF-TOKEN' }),
+    ),
+    // Dates are shown and typed as dd/MM/yyyy (South African format).
+    { provide: DateAdapter, useClass: DmyDateAdapter },
+    { provide: MAT_DATE_FORMATS, useValue: DMY_DATE_FORMATS },
+    { provide: MAT_DATE_LOCALE, useValue: 'en-ZA' },
+    // Find out who is logged in before the first route is resolved.
+    provideAppInitializer(() => inject(AuthService).loadCurrentUser()),
   ],
 };

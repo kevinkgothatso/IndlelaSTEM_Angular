@@ -1,0 +1,29 @@
+<main class="auth-page">
+  <div class="auth-card">
+    <aside class="brand-panel">
+      <img
+        class="logo"
+        src="images/indlela-stem-logo-B-dark.svg"
+        alt="Indlela STEM"
+        width="644"
+        height="290"
+      />
+      <p class="tagline">Find your path into science, technology, engineering and maths.</p>
+      <ul class="highlights">
+        <li>Explore STEM specializations and the careers they lead to</li>
+        <li>See what people earn and what they do every day</li>
+        <li>Test what you know and track your grades</li>
+      </ul>
+    </aside>
+
+    <section class="form-panel">
+      <h1 class="section-title">{{ heading() }}</h1>
+      @if (subheading()) {
+        <p class="subheading">{{ subheading() }}</p>
+      }
+      <ng-content />
+    </section>
+  </div>
+
+  <footer class="auth-footer">&copy; Indlela STEM. All rights reserved.</footer>
+</main>
