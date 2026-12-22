@@ -191,3 +191,83 @@ h2 {
   background: #fdeeee;
   color: #8f1d1d;
 }
+
+/* Page title row with the breadcrumb pill, and the white text cards: used by the STEM field
+   and specialization pages. */
+/* Title on the left, breadcrumb pill on the right of the same row. */
+.title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 24px;
+
+  .section-title {
+    margin: 0;
+  }
+}
+
+/* White pill with a coral bar on the left: "Home > ICT". */
+.breadcrumb {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 18px 10px 14px;
+  background: var(--color-white);
+  border-radius: var(--radius);
+  box-shadow: 0 1px 4px rgba(56, 68, 115, 0.08);
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--color-primary);
+
+  &::before {
+    content: '';
+    width: 4px;
+    height: 20px;
+    border-radius: 2px;
+    background: var(--color-secondary);
+  }
+
+  a {
+    color: var(--color-primary);
+    text-decoration: none;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+
+  .separator {
+    color: var(--color-text-muted);
+  }
+}
+
+.text-card {
+  margin-bottom: 24px;
+  padding: 28px 32px;
+  background: var(--color-white);
+  border-radius: var(--radius);
+  box-shadow: 0 2px 10px rgba(56, 68, 115, 0.08);
+}
+
+.text-heading {
+  margin: 0 0 12px;
+  font: 700 1.25rem var(--font-body);
+  color: var(--color-primary);
+}
+
+/* Keeps the admin's line breaks and blank lines. */
+.long-text {
+  margin: 0;
+  max-width: 820px;
+  white-space: pre-line;
+  line-height: 1.7;
+  color: var(--color-text);
+}
+
+@media (max-width: 640px) {
+  .text-card {
+    padding: 20px;
+  }
+}
