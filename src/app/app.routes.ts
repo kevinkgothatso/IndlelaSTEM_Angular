@@ -64,10 +64,12 @@ export const routes: Routes = [
         title: 'STEM field | Indlela STEM',
       },
       {
-        // Built with FR-SPC; the View button already links here.
+        // FR-SPC: anyone can read the Information tab.
         path: 'specializations/:slug',
-        loadComponent: placeholder,
-        data: { heading: 'Specialization', icon: 'school' },
+        loadComponent: () =>
+          import('./features/specializations/specialization-page/specialization-page').then(
+            (m) => m.SpecializationPageComponent,
+          ),
         title: 'Specialization | Indlela STEM',
       },
       {

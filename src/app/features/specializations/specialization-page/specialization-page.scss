@@ -1,0 +1,228 @@
+.spec-tabs {
+  --mat-tab-header-active-label-text-color: var(--color-primary);
+  --mat-tab-header-active-focus-label-text-color: var(--color-primary);
+  --mat-tab-header-active-hover-label-text-color: var(--color-primary);
+  --mdc-tab-indicator-active-indicator-color: var(--color-secondary);
+  --mat-tab-header-active-ripple-color: var(--color-secondary);
+}
+
+.tab-body {
+  padding-top: 24px;
+}
+
+/* Annual remuneration: navy band with the range in large type. */
+.salary {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 24px;
+  padding: 20px 28px;
+  border-radius: var(--radius);
+  background: var(--color-primary);
+  color: var(--color-white);
+
+  mat-icon {
+    flex-shrink: 0;
+    width: 40px;
+    height: 40px;
+    font-size: 40px;
+    color: var(--color-secondary);
+  }
+
+  div {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+}
+
+.salary-label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-secondary-alt);
+}
+
+.salary-range {
+  font: 400 1.9rem var(--font-title);
+}
+
+.salary-note {
+  font-size: 0.9rem;
+  opacity: 0.85;
+}
+
+.sub-heading {
+  margin: 24px 0 8px;
+  font: 600 1rem var(--font-body);
+  color: var(--color-primary);
+}
+
+.muted {
+  margin: 0 0 16px;
+  color: var(--color-text-muted);
+}
+
+/* Inline lists of names: periwinkle chips that wrap (SRS 10.2). */
+.chip-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--color-secondary-alt) 35%, white);
+    color: var(--color-text);
+    font-size: 0.92rem;
+  }
+}
+
+/* Required subjects in navy, recommended ones in the periwinkle chip colour. */
+.subjects li {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+
+  &.required {
+    background: var(--color-primary);
+    color: var(--color-white);
+
+    .subject-tag {
+      background: var(--color-secondary);
+      color: var(--color-text);
+    }
+  }
+}
+
+.subject-tag {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--color-white);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+.subjects-note {
+  margin: 16px 0 0;
+  max-width: 820px;
+  font-size: 0.92rem;
+  line-height: 1.6;
+  color: var(--color-text-muted);
+}
+
+.careers-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+
+  .text-heading {
+    margin-bottom: 4px;
+  }
+}
+
+.career-search {
+  width: 280px;
+  max-width: 100%;
+}
+
+.career-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.career {
+  padding: 16px 18px;
+  border: 1px solid #e3e5ee;
+  border-left: 4px solid var(--color-secondary-alt);
+  border-radius: var(--radius);
+
+  h3 {
+    margin: 0 0 6px;
+    font: 600 1.02rem var(--font-body);
+    color: var(--color-primary);
+  }
+
+  p {
+    margin: 0 0 12px;
+    font-size: 0.92rem;
+    line-height: 1.55;
+    color: var(--color-text-muted);
+  }
+}
+
+/* Positions as a path: Intern > Junior > ... > most senior. */
+.positions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--color-primary);
+
+  li:not(:last-child)::after {
+    content: '\203A';
+    margin: 0 6px;
+    color: var(--color-secondary);
+  }
+}
+
+.gated {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+
+  p {
+    margin: 8px 0 16px;
+    font-size: 1.05rem;
+  }
+}
+
+.gated-icon {
+  width: 48px;
+  height: 48px;
+  font-size: 48px;
+  color: var(--color-secondary-alt);
+}
+
+.gated-actions {
+  display: flex;
+  gap: 8px;
+}
+
+@media (max-width: 640px) {
+  /* Keep the three tabs on one line on phones (FR-SPC-01). */
+  .spec-tabs ::ng-deep .mdc-tab {
+    min-width: 0;
+    padding: 0 10px;
+    font-size: 0.85rem;
+  }
+
+  .salary {
+    padding: 16px 20px;
+  }
+
+  .salary-range {
+    font-size: 1.5rem;
+  }
+
+  .career-grid {
+    grid-template-columns: 1fr;
+  }
+}

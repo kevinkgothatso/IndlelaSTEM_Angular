@@ -1,0 +1,178 @@
+@if (page.isLoading()) {
+  <mat-spinner diameter="40" />
+} @else if (page.hasValue()) {
+  @let spec = page.value();
+  <header class="title-row">
+    <h1 class="section-title">{{ spec.name }}</h1>
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a routerLink="/home">Home</a>
+      <span class="separator" aria-hidden="true">&rsaquo;</span>
+      <a [routerLink]="['/fields', spec.fieldSlug]">{{ spec.fieldName }}</a>
+      <span class="separator" aria-hidden="true">&rsaquo;</span>
+      <span aria-current="page">{{ spec.name }}</span>
+    </nav>
+  </header>
+
+  <!-- FR-SPC-01: Information, Comprehension quiz and Videos, in one line. -->
+  <mat-tab-group class="spec-tabs" animationDuration="0ms" mat-stretch-tabs="false" mat-align-tabs="start">
+    <mat-tab label="Information">
+      <div class="tab-body">
+        @if (spec.salary; as salary) {
+          <aside class="salary" aria-label="Annual remuneration">
+            <mat-icon aria-hidden="true">payments</mat-icon>
+            <div>
+              <span class="salary-label">Market-related salaries</span>
+              <strong class="salary-range" [title]="salaryFull(salary.minAnnual, salary.maxAnnual) + ' per year'">
+                {{ salaryShort(salary.minAnnual, salary.maxAnnual) }} per year
+              </strong>
+              <span class="salary-note">
+                From a beginner to the most senior position
+                @if (salary.updatedYear) {
+                  (last updated {{ salary.updatedYear }})
+                }
+              </span>
+            </div>
+          </aside>
+        }
+
+        @if (!spec.overview) {
+          <p class="state-message">More information about {{ spec.name }} is coming soon.</p>
+        } @else {
+          <section class="text-card">
+            <h2 class="text-heading">{{ whatIsHeading(spec) }}</h2>
+            <p class="long-text">{{ spec.overview }}</p>
+          </section>
+        }
+
+        <!-- FR-SPC-07: inline list, each marked Required or Recommended. -->
+        @if (spec.subjects.length > 0) {
+          <section class="text-card">
+            <h2 class="text-heading">School subjects you need</h2>
+            <ul class="chip-list subjects" aria-label="School subjects">
+              @for (subject of spec.subjects; track subject.name) {
+                <li [class.required]="subject.isRequired">
+                  {{ subject.name }}
+                  <span class="subject-tag">{{ subject.isRequired ? 'Required' : 'Recommended' }}</span>
+                </li>
+              }
+            </ul>
+            @if (spec.subjectsNote) {
+              <p class="subjects-note">{{ spec.subjectsNote }}</p>
+            }
+          </section>
+        }
+
+        @if (spec.toolsSummary || spec.toolsDetail) {
+          <section class="text-card">
+            <h2 class="text-heading">What technologies and tools do {{ practitioners(spec) }} use?</h2>
+            @if (spec.toolsSummary) {
+              <p class="long-text">{{ spec.toolsSummary }}</p>
+            }
+            @if (spec.toolsDetail) {
+              <h3 class="sub-heading">In more detail</h3>
+              <p class="long-text">{{ spec.toolsDetail }}</p>
+            }
+          </section>
+        }
+
+        @if (spec.companies.length > 0) {
+          <section class="text-card">
+            <h2 class="text-heading">Notable companies with {{ practitioners(spec) }}</h2>
+            <ul class="chip-list" aria-label="Companies">
+              @for (company of spec.companies; track company) {
+                <li>{{ company }}</li>
+              }
+            </ul>
+          </section>
+        }
+
+        @if (spec.careers.length > 0) {
+          <section class="text-card">
+            <div class="careers-head">
+              <div>
+                <h2 class="text-heading">Positions and careers in {{ spec.fieldName }}</h2>
+                <p class="muted">
+                  {{ spec.careers.length }} careers, each with its positions from the first job to the most senior.
+                </p>
+              </div>
+              <mat-form-field appearance="outline" class="career-search" subscriptSizing="dynamic">
+                <mat-label>Search careers</mat-label>
+                <mat-icon matPrefix aria-hidden="true">search</mat-icon>
+                <input matInput [value]="careerSearch()" (input)="careerSearch.set($any($event.target).value)" />
+                @if (careerSearch()) {
+                  <button matSuffix mat-icon-button type="button" aria-label="Clear search" (click)="clearSearch()">
+                    <mat-icon>close</mat-icon>
+                  </button>
+                }
+              </mat-form-field>
+            </div>
+
+            @if (filteredCareers().length === 0) {
+              <p class="muted">No careers match "{{ careerSearch() }}".</p>
+            } @else {
+              @if (careerSearch()) {
+                <p class="muted" aria-live="polite">{{ filteredCareers().length }} of {{ spec.careers.length }} careers</p>
+              }
+              <ul class="career-grid">
+                @for (career of filteredCareers(); track career.slug) {
+                  <li class="career">
+                    <h3>{{ career.title }}</h3>
+                    <p>{{ career.description }}</p>
+                    @if (career.positions.length > 0) {
+                      <ol class="positions" aria-label="Positions, from first to most senior">
+                        @for (position of career.positions; track $index) {
+                          <li>{{ position }}</li>
+                        }
+                      </ol>
+                    }
+                  </li>
+                }
+              </ul>
+            }
+          </section>
+        }
+
+        <!-- FR-SPC-08 (changed): names only, no links. -->
+        @if (spec.institutions.length > 0) {
+          <section class="text-card">
+            <h2 class="text-heading">Tertiary institutions that offer {{ spec.name }} courses</h2>
+            <ul class="chip-list" aria-label="Institutions">
+              @for (institution of spec.institutions; track institution) {
+                <li>{{ institution }}</li>
+              }
+            </ul>
+          </section>
+        }
+      </div>
+    </mat-tab>
+
+    <mat-tab label="Comprehension quiz">
+      <div class="tab-body">
+        <ng-container *ngTemplateOutlet="gated; context: { what: 'take the comprehension quiz', icon: 'quiz' }" />
+      </div>
+    </mat-tab>
+
+    <mat-tab label="Videos">
+      <div class="tab-body">
+        <ng-container *ngTemplateOutlet="gated; context: { what: 'watch the videos', icon: 'smart_display' }" />
+      </div>
+    </mat-tab>
+  </mat-tab-group>
+
+  <ng-template #gated let-what="what" let-icon="icon">
+    <div class="text-card gated">
+      <mat-icon class="gated-icon" aria-hidden="true">{{ icon }}</mat-icon>
+      @if (auth.isAuthenticated()) {
+        <p>This is coming soon. You will be able to {{ what }} for {{ spec.name }} here.</p>
+      } @else {
+        <p>Log in to {{ what }} for {{ spec.name }}.</p>
+        <div class="gated-actions">
+          <a mat-flat-button routerLink="/login" [queryParams]="{ returnUrl: returnUrl() }">Log in</a>
+          <a mat-button routerLink="/register">Register</a>
+        </div>
+      }
+    </div>
+  </ng-template>
+} @else if (page.error()) {
+  <p class="state-message">We could not load this specialization. Please refresh the page.</p>
+}
