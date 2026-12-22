@@ -111,9 +111,12 @@
       }
     </header>
 
-    <main class="content">
-      <router-outlet />
-    </main>
+    <!-- Only this area scrolls; the nav bar and footer stay in view. -->
+    <div class="scroll-area" #scrollArea>
+      <main class="content">
+        <router-outlet />
+      </main>
+    </div>
 
     <footer class="footer">
       <span>&copy; {{ year }} Indlela STEM. All rights reserved.</span>

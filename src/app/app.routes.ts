@@ -52,10 +52,23 @@ export const routes: Routes = [
     loadComponent: () => import('./core/layout/shell').then((m) => m.Shell),
     children: [
       {
+        // Public, so visitors can browse the STEM fields from the nav bar (FR-FLD-01).
         path: 'home',
-        canActivate: [authGuard],
         loadComponent: () => import('./features/home/home').then((m) => m.Home),
         title: 'Home | Indlela STEM',
+      },
+      {
+        path: 'fields/:slug',
+        loadComponent: () =>
+          import('./features/fields/field-page/field-page').then((m) => m.FieldPageComponent),
+        title: 'STEM field | Indlela STEM',
+      },
+      {
+        // Built with FR-SPC; the View button already links here.
+        path: 'specializations/:slug',
+        loadComponent: placeholder,
+        data: { heading: 'Specialization', icon: 'school' },
+        title: 'Specialization | Indlela STEM',
       },
       {
         path: 'institutions',
@@ -100,6 +113,13 @@ export const routes: Routes = [
             data: { heading: 'Q and A', icon: 'edit_note' },
             title: 'Q and A | Indlela STEM',
           },
+          {
+            path: 'reference/fields',
+            loadComponent: () =>
+              import('./features/admin/fields/admin-fields').then((m) => m.AdminFields),
+            title: 'STEM fields | Indlela STEM',
+          },
+          { path: 'reference', pathMatch: 'full', redirectTo: 'reference/fields' },
           { path: '', pathMatch: 'full', redirectTo: 'qa' },
         ],
       },

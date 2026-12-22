@@ -1,17 +1,27 @@
+/* The shell fills the window: nav bar at the top, footer at the bottom, and only the
+   content in between scrolls (y-axis). */
 .container {
-  min-height: 100vh;
+  height: 100vh;
+  height: 100dvh;
   background: var(--color-surface);
 }
 
 .page {
   display: flex;
   flex-direction: column;
-  min-height: 100vh;
+  height: 100%;
+  overflow: hidden;
+}
+
+.scroll-area {
+  flex: 1;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
 }
 
 .navbar {
-  position: sticky;
-  top: 0;
+  flex-shrink: 0;
   z-index: 10;
   display: flex;
   align-items: center;
@@ -96,7 +106,6 @@
 }
 
 .content {
-  flex: 1;
   width: 100%;
   max-width: 1200px;
   margin: 0 auto;
@@ -104,6 +113,7 @@
 }
 
 .footer {
+  flex-shrink: 0;
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
