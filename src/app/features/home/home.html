@@ -23,7 +23,7 @@
       @for (field of list; track field.slug) {
         <article class="info-card" [class.unavailable]="!field.isAvailable">
           <h2>{{ field.name }}</h2>
-          <p>{{ field.description }}</p>
+          <p class="clamp">{{ field.shortDescription }}</p>
           @if (field.isAvailable) {
             <span class="card-meta">
               {{ field.specializationCount }}

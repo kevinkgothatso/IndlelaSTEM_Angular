@@ -2,7 +2,8 @@
 export interface FieldCard {
   slug: string;
   name: string;
-  description: string;
+  /** One or two sentences written for the card. */
+  shortDescription: string;
   specializationCount: number;
   isAvailable: boolean;
 }
@@ -19,6 +20,8 @@ export interface FieldPage {
   slug: string;
   name: string;
   description: string;
+  /** What professionals in this field do. */
+  professionDescription: string;
   specializations: SpecializationCard[];
 }
 
@@ -27,7 +30,9 @@ export interface AdminField {
   id: string;
   name: string;
   slug: string;
+  shortDescription: string;
   description: string;
+  professionDescription: string;
   displayOrder: number;
   isVisible: boolean;
   specializationCount: number;
@@ -38,7 +43,9 @@ export interface AdminField {
 
 export interface SaveFieldRequest {
   name: string;
+  shortDescription: string;
   description: string;
+  professionDescription: string;
   isVisible: boolean;
   rowVersion?: string;
 }
@@ -46,4 +53,7 @@ export interface SaveFieldRequest {
 /** Must match SaveFieldRequest in the API. */
 export const FIELD_NAME_MIN = 2;
 export const FIELD_NAME_MAX = 100;
-export const FIELD_DESCRIPTION_MAX = 500;
+/** Description and profession text are nvarchar(max) in the database; the API allows 8000 characters. */
+export const FIELD_TEXT_MAX = 8000;
+/** The card text on the home page: nvarchar(300). */
+export const FIELD_SHORT_DESCRIPTION_MAX = 300;

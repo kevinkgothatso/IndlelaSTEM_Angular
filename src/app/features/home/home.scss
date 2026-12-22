@@ -1,3 +1,12 @@
 :host {
   display: block;
 }
+
+/* The card shows the short description; the long texts are on the field page.
+   The clamp is a safety net so cards stay an even height. */
+.clamp {
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}

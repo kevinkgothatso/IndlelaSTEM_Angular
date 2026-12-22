@@ -8,9 +8,10 @@ import { MatInputModule } from '@angular/material/input';
 import { Observable } from 'rxjs';
 import {
   AdminField,
-  FIELD_DESCRIPTION_MAX,
   FIELD_NAME_MAX,
   FIELD_NAME_MIN,
+  FIELD_SHORT_DESCRIPTION_MAX,
+  FIELD_TEXT_MAX,
   SaveFieldRequest,
 } from '../../../core/fields/fields.models';
 import { FieldsService } from '../../../core/fields/fields.service';
@@ -36,16 +37,25 @@ export class FieldDialog {
   protected readonly existing = inject<AdminField | null>(MAT_DIALOG_DATA);
 
   protected readonly nameMax = FIELD_NAME_MAX;
-  protected readonly descriptionMax = FIELD_DESCRIPTION_MAX;
+  protected readonly textMax = FIELD_TEXT_MAX;
+  protected readonly shortMax = FIELD_SHORT_DESCRIPTION_MAX;
 
   protected readonly form = inject(FormBuilder).nonNullable.group({
     name: [
       this.existing?.name ?? '',
       [Validators.required, Validators.minLength(FIELD_NAME_MIN), Validators.maxLength(FIELD_NAME_MAX)],
     ],
+    shortDescription: [
+      this.existing?.shortDescription ?? '',
+      [Validators.required, Validators.maxLength(FIELD_SHORT_DESCRIPTION_MAX)],
+    ],
     description: [
       this.existing?.description ?? '',
-      [Validators.required, Validators.maxLength(FIELD_DESCRIPTION_MAX)],
+      [Validators.required, Validators.maxLength(FIELD_TEXT_MAX)],
+    ],
+    professionDescription: [
+      this.existing?.professionDescription ?? '',
+      [Validators.required, Validators.maxLength(FIELD_TEXT_MAX)],
     ],
     isVisible: [this.existing?.isVisible ?? true],
   });
@@ -65,7 +75,9 @@ export class FieldDialog {
     const value = this.form.getRawValue();
     const request: SaveFieldRequest = {
       name: value.name.trim(),
+      shortDescription: value.shortDescription.trim(),
       description: value.description.trim(),
+      professionDescription: value.professionDescription.trim(),
       isVisible: value.isVisible,
     };
 

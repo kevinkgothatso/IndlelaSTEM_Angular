@@ -71,7 +71,7 @@ export class AdminFields implements OnInit {
 
   protected openDialog(field?: AdminField): void {
     this.dialog
-      .open(FieldDialog, { data: field ?? null, width: '560px', maxWidth: '95vw' })
+      .open(FieldDialog, { data: field ?? null, width: '760px', maxWidth: '95vw' })
       .afterClosed()
       .pipe(filter((saved): saved is AdminField => !!saved))
       .subscribe((saved) => {

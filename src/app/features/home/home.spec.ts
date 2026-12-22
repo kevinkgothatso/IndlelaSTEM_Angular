@@ -15,8 +15,8 @@ describe('Home', () => {
     fixture.detectChanges();
 
     const fields: FieldCard[] = [
-      { slug: 'ict', name: 'ICT', description: 'Computers.', specializationCount: 2, isAvailable: true },
-      { slug: 'engineering', name: 'Engineering', description: 'Bridges.', specializationCount: 0, isAvailable: false },
+      { slug: 'ict', name: 'ICT', shortDescription: 'Computers.', specializationCount: 2, isAvailable: true },
+      { slug: 'engineering', name: 'Engineering', shortDescription: 'Bridges.', specializationCount: 0, isAvailable: false },
     ];
     TestBed.inject(HttpTestingController).expectOne('/api/fields').flush(fields);
     await fixture.whenStable();

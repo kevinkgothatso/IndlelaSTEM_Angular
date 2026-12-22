@@ -20,19 +20,38 @@
     </mat-form-field>
 
     <mat-form-field appearance="outline">
-      <mat-label>Description</mat-label>
-      <textarea
-        matInput
-        formControlName="description"
-        rows="4"
-        [maxlength]="descriptionMax"
-      ></textarea>
-      <mat-hint>Shown on the STEM field card and page.</mat-hint>
-      <mat-hint align="end">{{ form.controls.description.value.length }} / {{ descriptionMax }}</mat-hint>
+      <mat-label>Short description</mat-label>
+      <textarea matInput formControlName="shortDescription" rows="2" [maxlength]="shortMax"></textarea>
+      <mat-hint>Shown on the field's card on the home page.</mat-hint>
+      <mat-hint align="end">{{ form.controls.shortDescription.value.length }} / {{ shortMax }}</mat-hint>
+      @if (form.controls.shortDescription.hasError('required')) {
+        <mat-error>Enter a short description for the card.</mat-error>
+      } @else if (form.controls.shortDescription.hasError('server')) {
+        <mat-error>{{ form.controls.shortDescription.getError('server') }}</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>What is {{ form.controls.name.value || 'this field' }}?</mat-label>
+      <textarea matInput formControlName="description" rows="7" [maxlength]="textMax"></textarea>
+      <mat-hint>Leave a blank line to start a new paragraph.</mat-hint>
+      <mat-hint align="end">{{ form.controls.description.value.length }} / {{ textMax }}</mat-hint>
       @if (form.controls.description.hasError('required')) {
         <mat-error>Enter a description.</mat-error>
       } @else if (form.controls.description.hasError('server')) {
         <mat-error>{{ form.controls.description.getError('server') }}</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>What do professionals do in {{ form.controls.name.value || 'this field' }}?</mat-label>
+      <textarea matInput formControlName="professionDescription" rows="9" [maxlength]="textMax"></textarea>
+      <mat-hint>Start a line with &bull; for a bullet point.</mat-hint>
+      <mat-hint align="end">{{ form.controls.professionDescription.value.length }} / {{ textMax }}</mat-hint>
+      @if (form.controls.professionDescription.hasError('required')) {
+        <mat-error>Describe what professionals in this field do.</mat-error>
+      } @else if (form.controls.professionDescription.hasError('server')) {
+        <mat-error>{{ form.controls.professionDescription.getError('server') }}</mat-error>
       }
     </mat-form-field>
 

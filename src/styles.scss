@@ -177,10 +177,10 @@ h2 {
 }
 
 /* Dialog forms */
-.dialog-content {
+.mat-mdc-dialog-content.dialog-content {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 16px;
   padding-top: 8px !important;
 }
 

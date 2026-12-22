@@ -2,19 +2,30 @@
   <mat-spinner diameter="40" />
 } @else if (field.hasValue()) {
   @let page = field.value();
-  <nav class="breadcrumb" aria-label="Breadcrumb">
-    <a routerLink="/home">Home</a>
-    <mat-icon aria-hidden="true">chevron_right</mat-icon>
-    <span aria-current="page">{{ page.name }}</span>
-  </nav>
+  <header class="title-row">
+    <h1 class="section-title">{{ page.name }}</h1>
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a routerLink="/home">Home</a>
+      <span class="separator" aria-hidden="true">&rsaquo;</span>
+      <span aria-current="page">{{ page.name }}</span>
+    </nav>
+  </header>
 
-  <h1 class="section-title">{{ page.name }}</h1>
-  <p class="page-intro">{{ page.description }}</p>
+  <section class="text-card">
+    <p class="long-text">{{ page.description }}</p>
+  </section>
+
+  @if (page.professionDescription) {
+    <section class="text-card">
+      <h2 class="text-heading">What do professionals do in {{ page.name }}?</h2>
+      <p class="long-text">{{ page.professionDescription }}</p>
+    </section>
+  }
 
   @if (page.specializations.length === 0) {
     <p class="state-message">Specializations for {{ page.name }} are coming soon.</p>
   } @else {
-    <h2 class="list-heading">Specializations</h2>
+    <h2 class="list-heading">Specializations in {{ page.name }}</h2>
     <div class="card-grid">
       @for (spec of page.specializations; track spec.slug) {
         <article class="info-card" [class.unavailable]="!spec.hasContent">
