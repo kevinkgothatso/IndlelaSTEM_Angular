@@ -2,4 +2,7 @@
 export const environment = {
   production: false,
   apiUrl: '/api',
+  // Cloudflare's public test key: always passes, on any address. Before going live, put the site key
+  // of your own Turnstile widget here and its secret key in the API setting Turnstile:SecretKey.
+  turnstileSiteKey: '1x00000000000000000000AA',
 };

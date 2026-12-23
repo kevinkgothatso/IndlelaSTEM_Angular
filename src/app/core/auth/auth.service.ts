@@ -26,6 +26,11 @@ export class AuthService {
     return user ? `${user.firstName.charAt(0)}${user.lastName.charAt(0)}`.toUpperCase() : '';
   });
 
+  /** Show changed details, e.g. after the user edits their profile (FR-ACC-01). */
+  setUser(user: CurrentUser): void {
+    this._user.set(user);
+  }
+
   /** Forget the user locally, e.g. when the API says the session has ended. */
   clearUser(): void {
     this._user.set(null);

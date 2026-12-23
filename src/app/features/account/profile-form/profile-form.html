@@ -1,0 +1,62 @@
+<h2 class="text-heading">My details</h2>
+
+<dl class="facts">
+  <dt>Email</dt>
+  <dd>{{ user().email }}</dd>
+  <dt>Date of birth</dt>
+  <dd>{{ dateOfBirth() ?? 'Not given' }}</dd>
+</dl>
+
+<form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+  <div class="row">
+    <mat-form-field appearance="outline">
+      <mat-label>First name</mat-label>
+      <input matInput formControlName="firstName" autocomplete="given-name" maxlength="100" />
+      @if (form.controls.firstName.getError('server'); as message) {
+        <mat-error>{{ message }}</mat-error>
+      } @else if (form.controls.firstName.invalid) {
+        <mat-error>Enter your first name.</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Last name</mat-label>
+      <input matInput formControlName="lastName" autocomplete="family-name" maxlength="100" />
+      @if (form.controls.lastName.getError('server'); as message) {
+        <mat-error>{{ message }}</mat-error>
+      } @else if (form.controls.lastName.invalid) {
+        <mat-error>Enter your last name.</mat-error>
+      }
+    </mat-form-field>
+  </div>
+
+  <div class="row">
+    <mat-form-field appearance="outline">
+      <mat-label>School grade</mat-label>
+      <mat-select formControlName="schoolGrade">
+        <mat-option [value]="null">Prefer not to say</mat-option>
+        @for (grade of grades; track grade.value) {
+          <mat-option [value]="grade.value">{{ grade.label }}</mat-option>
+        }
+      </mat-select>
+      <mat-hint>Optional</mat-hint>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Province</mat-label>
+      <mat-select formControlName="province">
+        <mat-option [value]="null">Prefer not to say</mat-option>
+        @for (province of provinces; track province) {
+          <mat-option [value]="province">{{ province }}</mat-option>
+        }
+      </mat-select>
+      <mat-hint>Optional</mat-hint>
+    </mat-form-field>
+  </div>
+
+  @if (error()) {
+    <p class="dialog-error" role="alert">{{ error() }}</p>
+  }
+
+  <button mat-flat-button class="submit" type="submit" [disabled]="saving()">Save changes</button>
+</form>

@@ -13,7 +13,7 @@
 </div>
 
 @if (loading()) {
-  <mat-spinner diameter="40" />
+  <div class="page-loading"><mat-spinner diameter="40" aria-label="Loading" /></div>
 } @else if (loadError()) {
   <p class="state-message">
     We could not load the STEM fields. <button mat-button type="button" (click)="load()">Try again</button>

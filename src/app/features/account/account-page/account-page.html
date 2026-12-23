@@ -1,0 +1,44 @@
+<h1 class="section-title">Account</h1>
+<p class="page-intro">Your details, password and enrolments in one place.</p>
+
+@if (profile.isLoading()) {
+  <div class="page-loading"><mat-spinner diameter="40" aria-label="Loading" /></div>
+} @else if (profile.hasValue()) {
+  <div class="columns">
+    <app-profile-form class="text-card" [user]="profile.value()" />
+    <app-password-form class="text-card" [email]="profile.value().email" />
+  </div>
+
+  <app-my-enrolments class="text-card" />
+
+  <section class="text-card" aria-labelledby="data-heading">
+    <h2 class="text-heading" id="data-heading">Download my data</h2>
+    <p class="muted">
+      Get a file with everything we store about you: your details, your enrolments, the pages you
+      viewed and all your quiz attempts. The file is in JSON format.
+    </p>
+    @if (downloadError()) {
+      <p class="dialog-error" role="alert">{{ downloadError() }}</p>
+    }
+    <button mat-stroked-button type="button" [disabled]="downloading()" (click)="download()">
+      <mat-icon>download</mat-icon>
+      Download my data
+    </button>
+  </section>
+
+  <section class="text-card danger" aria-labelledby="delete-heading">
+    <h2 class="text-heading" id="delete-heading">Delete account</h2>
+    <p class="muted">
+      This removes your name, email and other personal details for good. Your quiz results stay in
+      our statistics, but nobody can link them to you.
+    </p>
+    <button mat-flat-button type="button" class="destructive" (click)="openDelete()">
+      Delete my account
+    </button>
+  </section>
+} @else {
+  <p class="state-message">
+    {{ loadError() }}
+    <button mat-button type="button" (click)="profile.reload()">Try again</button>
+  </p>
+}

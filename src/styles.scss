@@ -271,3 +271,17 @@ h2 {
     padding: 20px;
   }
 }
+
+/* Full-page loading spinner: centred in the area between the nav bar (64px) and the footer,
+   whatever is above it on the page. */
+.page-loading {
+  position: fixed;
+  top: 64px;
+  right: 0;
+  bottom: 52px;
+  left: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}

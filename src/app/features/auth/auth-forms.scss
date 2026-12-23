@@ -72,7 +72,8 @@ form {
   color: var(--color-text-muted);
 }
 
-.privacy {
+.privacy,
+.security-check {
   margin: 4px 0 16px;
 
   mat-error {

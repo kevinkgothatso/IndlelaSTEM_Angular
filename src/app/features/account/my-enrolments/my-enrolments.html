@@ -1,0 +1,53 @@
+<h2 class="text-heading">My enrolments</h2>
+
+@if (error()) {
+  <p class="dialog-error" role="alert">{{ error() }}</p>
+}
+
+@if (enrolments.isLoading()) {
+  <mat-spinner diameter="32" />
+} @else if (enrolments.hasValue()) {
+  <ul>
+    @for (enrolment of enrolments.value(); track enrolment.slug) {
+      <li>
+        <div class="details">
+          @if (enrolment.isAvailable) {
+            <a class="name" [routerLink]="['/specializations', enrolment.slug]">{{
+              enrolment.name
+            }}</a>
+          } @else {
+            <span class="name">{{ enrolment.name }}</span>
+          }
+          <span class="meta">
+            {{ enrolment.fieldName }} &middot; Enrolled on
+            {{ enrolment.enrolledAtUtc | date: 'dd/MM/yyyy' }}
+            @if (!enrolment.isAvailable) {
+              &middot; Not available at the moment
+            }
+          </span>
+        </div>
+        <button
+          mat-stroked-button
+          type="button"
+          [disabled]="busy()"
+          [attr.aria-label]="'Unenrol from ' + enrolment.name"
+          (click)="confirmUnenrol(enrolment)"
+        >
+          Unenrol
+        </button>
+      </li>
+    } @empty {
+      <li class="empty">
+        <span
+          >You are not enrolled in any specialization yet.
+          <a routerLink="/home">Explore the STEM fields</a></span
+        >
+      </li>
+    }
+  </ul>
+} @else {
+  <p class="meta">
+    We could not load your enrolments.
+    <button mat-button type="button" (click)="enrolments.reload()">Try again</button>
+  </p>
+}

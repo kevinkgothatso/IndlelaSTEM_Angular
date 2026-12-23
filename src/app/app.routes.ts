@@ -103,10 +103,11 @@ export const routes: Routes = [
         title: 'Grading | Indlela STEM',
       },
       {
+        // FR-ACC
         path: 'account',
         canActivate: [authGuard],
-        loadComponent: placeholder,
-        data: { heading: 'Account', icon: 'person' },
+        loadComponent: () =>
+          import('./features/account/account-page/account-page').then((m) => m.AccountPage),
         title: 'Account | Indlela STEM',
       },
       {

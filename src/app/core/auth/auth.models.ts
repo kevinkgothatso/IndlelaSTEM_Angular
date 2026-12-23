@@ -36,6 +36,8 @@ export interface RegisterRequest {
   acceptPrivacy: boolean;
   schoolGrade: number | null;
   province: string | null;
+  /** From the Turnstile widget; the API verifies it with Cloudflare. */
+  turnstileToken: string;
 }
 
 export interface ResetPasswordRequest {
