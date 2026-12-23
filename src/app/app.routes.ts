@@ -132,6 +132,13 @@ export const routes: Routes = [
               import('./features/admin/fields/admin-fields').then((m) => m.AdminFields),
             title: 'STEM fields | Indlela STEM',
           },
+          {
+            // FR-USR
+            path: 'users',
+            loadComponent: () =>
+              import('./features/admin/users/admin-users').then((m) => m.AdminUsers),
+            title: 'Users | Indlela STEM',
+          },
           { path: 'reference', pathMatch: 'full', redirectTo: 'reference/fields' },
           { path: '', pathMatch: 'full', redirectTo: 'qa' },
         ],

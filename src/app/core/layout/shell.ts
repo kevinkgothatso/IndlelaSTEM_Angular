@@ -87,6 +87,7 @@ export class Shell {
     { label: 'Stats', path: '/admin/stats', icon: 'insights' },
     { label: 'Q and A', path: '/admin/qa', icon: 'edit_note' },
     { label: 'STEM fields', path: '/admin/reference/fields', icon: 'category' },
+    { label: 'Users', path: '/admin/users', icon: 'group' },
   ];
 
   protected logout(): void {
