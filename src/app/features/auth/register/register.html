@@ -151,6 +151,14 @@
       }
     </div>
 
+    <!-- NFR-SEC-05: stops scripts from creating accounts. -->
+    <div class="security-check">
+      <app-turnstile (token)="form.controls.turnstileToken.setValue($event)" />
+      @if (form.controls.turnstileToken.touched && form.controls.turnstileToken.invalid) {
+        <mat-error>Wait for the security check to finish, then try again.</mat-error>
+      }
+    </div>
+
     <button mat-flat-button class="submit" type="submit" [disabled]="submitting()">
       @if (submitting()) {
         <mat-spinner diameter="22" />

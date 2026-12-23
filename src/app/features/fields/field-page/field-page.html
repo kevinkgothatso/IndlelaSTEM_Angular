@@ -1,5 +1,5 @@
 @if (field.isLoading()) {
-  <mat-spinner diameter="40" />
+  <div class="page-loading"><mat-spinner diameter="40" aria-label="Loading" /></div>
 } @else if (field.hasValue()) {
   @let page = field.value();
   <header class="title-row">

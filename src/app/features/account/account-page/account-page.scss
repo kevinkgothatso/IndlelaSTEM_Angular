@@ -1,0 +1,31 @@
+.columns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+  align-items: start;
+
+  @media (max-width: 900px) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+}
+
+.text-card {
+  display: block;
+}
+
+.muted {
+  margin: 0 0 16px;
+  max-width: 720px;
+  line-height: 1.6;
+  color: var(--color-text-muted);
+}
+
+.danger {
+  border-left: 4px solid var(--color-tertiary);
+}
+
+.destructive:not(:disabled) {
+  background-color: var(--color-tertiary);
+  color: var(--color-white);
+}

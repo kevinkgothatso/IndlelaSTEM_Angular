@@ -11,7 +11,7 @@
 </p>
 
 @if (fields.isLoading()) {
-  <mat-spinner diameter="40" />
+  <div class="page-loading"><mat-spinner diameter="40" aria-label="Loading" /></div>
 } @else if (fields.error()) {
   <p class="state-message">We could not load the STEM fields. Please refresh the page.</p>
 } @else {

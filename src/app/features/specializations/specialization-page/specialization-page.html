@@ -1,5 +1,5 @@
 @if (page.isLoading()) {
-  <mat-spinner diameter="40" />
+  <div class="page-loading"><mat-spinner diameter="40" aria-label="Loading" /></div>
 } @else if (page.hasValue()) {
   @let spec = page.value();
   <header class="title-row">

@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, signal, viewChild } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCheckboxModule } from '@angular/material/checkbox';
@@ -14,6 +14,7 @@ import { safeReturnUrl } from '../../../core/auth/auth.guards';
 import { AuthService } from '../../../core/auth/auth.service';
 import { readApiError } from '../../../shared/api-errors';
 import { passwordsMatch, strongPassword } from '../../../shared/password.validators';
+import { Turnstile } from '../../../shared/turnstile/turnstile';
 import { AuthLayout } from '../auth-layout/auth-layout';
 
 @Component({
@@ -30,6 +31,7 @@ import { AuthLayout } from '../auth-layout/auth-layout';
     MatProgressSpinnerModule,
     MatSelectModule,
     AuthLayout,
+    Turnstile,
   ],
   templateUrl: './register.html',
   styleUrl: '../auth-forms.scss',
@@ -70,9 +72,12 @@ export class Register {
       schoolGrade: [null as number | null],
       province: [null as string | null],
       acceptPrivacy: [false, Validators.requiredTrue],
+      turnstileToken: ['', Validators.required],
     },
     { validators: passwordsMatch },
   );
+
+  private readonly turnstile = viewChild.required(Turnstile);
 
   protected readonly hidePassword = signal(true);
   protected readonly submitting = signal(false);
@@ -99,6 +104,7 @@ export class Register {
         acceptPrivacy: value.acceptPrivacy!,
         schoolGrade: value.schoolGrade,
         province: value.province,
+        turnstileToken: value.turnstileToken!,
       })
       .subscribe({
         next: () => {
@@ -108,6 +114,7 @@ export class Register {
         },
         error: (err) => {
           this.submitting.set(false);
+          this.turnstile().reset();
           const { message, fieldErrors } = readApiError(err);
           this.error.set(message);
           for (const [field, messages] of Object.entries(fieldErrors)) {
