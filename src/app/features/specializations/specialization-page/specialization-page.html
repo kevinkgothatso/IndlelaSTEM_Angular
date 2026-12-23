@@ -13,8 +13,34 @@
     </nav>
   </header>
 
+  <!-- FR-ENR-01 and 04: enrol from the page; visitors log in first. -->
+  <div class="enrol-row">
+    @if (!auth.isAuthenticated()) {
+      <a mat-flat-button routerLink="/login" [queryParams]="{ returnUrl: returnUrl() }">Log in to enrol</a>
+    } @else if (isEnrolled()) {
+      <span class="enrolled">
+        <mat-icon aria-hidden="true">check_circle</mat-icon>
+        Enrolled
+      </span>
+      <button mat-button type="button" [disabled]="enrolBusy()" (click)="confirmUnenrol(spec.name)">Unenrol</button>
+    } @else if (enrolment.hasValue()) {
+      <button mat-flat-button type="button" [disabled]="enrolBusy()" (click)="enrol()">Enrol</button>
+    }
+    @if (enrolError()) {
+      <p class="dialog-error" role="alert">{{ enrolError() }}</p>
+    }
+  </div>
+
   <!-- FR-SPC-01: Information, Comprehension quiz and Videos, in one line. -->
-  <mat-tab-group class="spec-tabs" animationDuration="0ms" mat-stretch-tabs="false" mat-align-tabs="start">
+  <mat-tab-group
+    class="spec-tabs"
+    animationDuration="0ms"
+    mat-stretch-tabs="false"
+    mat-align-tabs="start"
+    preserveContent
+    [selectedIndex]="selectedTab()"
+    (selectedIndexChange)="onTabChange($event)"
+  >
     <mat-tab label="Information">
       <div class="tab-body">
         @if (spec.salary; as salary) {
@@ -147,9 +173,21 @@
     </mat-tab>
 
     <mat-tab label="Comprehension quiz">
-      <div class="tab-body">
-        <ng-container *ngTemplateOutlet="gated; context: { what: 'take the comprehension quiz', icon: 'quiz' }" />
-      </div>
+      <!-- Loaded when the tab is first opened, then kept, so answers survive a look at another tab. -->
+      <ng-template matTabContent>
+        <div class="tab-body">
+          @if (isEnrolled()) {
+            <app-quiz-tab
+              [slug]="slug()"
+              [specializationName]="spec.name"
+              [fieldSlug]="spec.fieldSlug"
+              [fieldName]="spec.fieldName"
+            />
+          } @else {
+            <ng-container *ngTemplateOutlet="gated; context: { what: 'take the comprehension quizzes', icon: 'quiz' }" />
+          }
+        </div>
+      </ng-template>
     </mat-tab>
 
     <mat-tab label="Videos">
@@ -162,7 +200,16 @@
   <ng-template #gated let-what="what" let-icon="icon">
     <div class="text-card gated">
       <mat-icon class="gated-icon" aria-hidden="true">{{ icon }}</mat-icon>
-      @if (auth.isAuthenticated()) {
+      @if (auth.isAuthenticated() && !isEnrolled()) {
+        @if (enrolment.error()) {
+          <p>We could not check your enrolment. Please refresh the page.</p>
+        } @else {
+          <p>Enrol in {{ spec.name }} to {{ what }}. It is free, and it does not enrol you at an institution.</p>
+          <button mat-flat-button type="button" [disabled]="enrolBusy() || enrolment.isLoading()" (click)="enrol()">
+            Enrol
+          </button>
+        }
+      } @else if (auth.isAuthenticated()) {
         <p>This is coming soon. You will be able to {{ what }} for {{ spec.name }} here.</p>
       } @else {
         <p>Log in to {{ what }} for {{ spec.name }}.</p>

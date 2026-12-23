@@ -73,6 +73,16 @@ export const routes: Routes = [
         title: 'Specialization | Indlela STEM',
       },
       {
+        // FR-QUIZ: the same page, opened on the Comprehension quiz tab.
+        path: 'specializations/:slug/quiz',
+        loadComponent: () =>
+          import('./features/specializations/specialization-page/specialization-page').then(
+            (m) => m.SpecializationPageComponent,
+          ),
+        data: { tab: 'quiz' },
+        title: 'Comprehension quiz | Indlela STEM',
+      },
+      {
         path: 'institutions',
         loadComponent: placeholder,
         data: { heading: 'Institutions', icon: 'account_balance' },

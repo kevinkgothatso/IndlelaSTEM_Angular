@@ -1,0 +1,198 @@
+@if (errorMessage()) {
+  <p class="dialog-error" role="alert">{{ errorMessage() }}</p>
+}
+
+@if (quiz(); as current) {
+  @if (result(); as graded) {
+    <!-- FR-QUIZ-05 and 06: the score, then each question with the correct answer. -->
+    <section class="text-card result" [class.failed]="!graded.passed">
+      <h2 class="text-heading" tabindex="-1" data-focus>{{ title(current) }} quiz: your result</h2>
+      <p class="score">
+        <mat-icon aria-hidden="true">{{ graded.passed ? 'check_circle' : 'cancel' }}</mat-icon>
+        <span>{{ graded.scorePercent }}%</span>
+        <span class="outcome">{{ graded.passed ? 'Pass' : 'Fail' }}</span>
+      </p>
+      <p class="muted">
+        You got {{ graded.correctCount }} of {{ graded.totalQuestions }} questions right. The pass mark is 50%.
+      </p>
+      <div class="actions">
+        <button mat-flat-button type="button" [disabled]="busy()" (click)="start(current)">Try again</button>
+        <button mat-button type="button" (click)="leave()">Back to quizzes</button>
+      </div>
+      <!-- FR-QUIZ-20: the quiz helps the learner to choose a course. -->
+      <div class="fit">
+        <h3>Is {{ specializationName() }} for you?</h3>
+        <p>
+          The score is not the most important part. Did you enjoy these questions and want to know more? Then this
+          course could suit you. If they did not interest you, that is useful to know too.
+          <a [routerLink]="['/fields', fieldSlug()]">See the other {{ fieldName() }} courses</a>
+        </p>
+      </div>
+    </section>
+
+    <ol class="review" aria-label="Your answers">
+      @for (q of graded.questions; track q.id) {
+        <li class="text-card">
+          <p class="review-status" [class.wrong]="!q.isCorrect">
+            <mat-icon aria-hidden="true">{{ q.isCorrect ? 'check' : 'close' }}</mat-icon>
+            Question {{ $index + 1 }}: {{ q.isCorrect ? 'Correct' : 'Incorrect' }}
+          </p>
+          @if (q.statement) {
+            <p class="statement">{{ q.statement }}</p>
+          }
+          @if (q.codeSnippet) {
+            <pre class="code" tabindex="0"><code>{{ q.codeSnippet }}</code></pre>
+          }
+          <h3 class="question-text">{{ q.text }}</h3>
+          <ul class="review-options">
+            @for (option of q.options; track option.id) {
+              <li
+                [class.correct]="option.id === q.correctOptionId"
+                [class.wrong]="option.id === q.selectedOptionId && !q.isCorrect"
+              >
+                <span>{{ option.text }}</span>
+                @if (option.id === q.correctOptionId) {
+                  <span class="option-tag">{{ q.isCorrect ? 'Your answer, correct' : 'Correct answer' }}</span>
+                } @else if (option.id === q.selectedOptionId) {
+                  <span class="option-tag">Your answer</span>
+                }
+              </li>
+            }
+          </ul>
+          @if (q.explanation) {
+            <p class="explanation">{{ q.explanation }}</p>
+          }
+        </li>
+      }
+    </ol>
+  } @else if (question(); as q) {
+    <section class="text-card">
+      <div class="quiz-head">
+        <h2 class="text-heading">{{ title(current) }} quiz</h2>
+        <button mat-button type="button" (click)="leave()">
+          <mat-icon aria-hidden="true">arrow_back</mat-icon>
+          Back to quizzes
+        </button>
+      </div>
+      <p class="muted" tabindex="-1" data-focus>
+        Question {{ index() + 1 }} of {{ total() }}, {{ answers().size }} answered
+      </p>
+      <mat-progress-bar
+        mode="determinate"
+        aria-label="Questions answered"
+        [value]="(answers().size / total()) * 100"
+      />
+
+      <!-- FR-QUIZ-19: explain first; the question is at the bottom. -->
+      @if (q.statement) {
+        <p class="statement" id="quiz-statement">{{ q.statement }}</p>
+      }
+      @if (q.codeSnippet) {
+        <pre class="code" tabindex="0"><code>{{ q.codeSnippet }}</code></pre>
+      }
+      <h3 class="question-text" id="quiz-question">{{ q.text }}</h3>
+      <mat-radio-group
+        class="options"
+        aria-labelledby="quiz-question"
+        [attr.aria-describedby]="q.statement ? 'quiz-statement' : null"
+        [name]="'question-' + q.id"
+        [value]="answers().get(q.id) ?? null"
+        (change)="choose(q.id, $event.value)"
+      >
+        @for (option of q.options; track option.id) {
+          <mat-radio-button [value]="option.id">{{ option.text }}</mat-radio-button>
+        }
+      </mat-radio-group>
+
+      <div class="actions">
+        <button mat-stroked-button type="button" [disabled]="index() === 0" (click)="goTo(index() - 1)">
+          Previous
+        </button>
+        @if (!isLast()) {
+          <button mat-flat-button type="button" (click)="goTo(index() + 1)">Next</button>
+        }
+        @if (isLast() || unanswered() === 0) {
+          <button mat-flat-button type="button" [disabled]="busy() || unanswered() > 0" (click)="submit()">
+            Submit answers
+          </button>
+        }
+      </div>
+      @if (isLast() && unanswered() > 0) {
+        <p class="muted" role="status">
+          {{ unanswered() }} {{ unanswered() === 1 ? 'question still needs' : 'questions still need' }}
+          an answer before you can submit.
+        </p>
+      }
+
+      <ul class="jump" aria-label="Go to a question">
+        @for (item of current.questions; track item.id) {
+          <li>
+            <button
+              type="button"
+              [class.answered]="answers().has(item.id)"
+              [attr.aria-current]="$index === index() ? 'step' : null"
+              [attr.aria-label]="'Question ' + ($index + 1) + (answers().has(item.id) ? ', answered' : ', not answered')"
+              (click)="goTo($index)"
+            >
+              {{ $index + 1 }}
+            </button>
+          </li>
+        }
+      </ul>
+    </section>
+  }
+} @else if (cards.hasValue()) {
+  @if (cards.value().length === 0) {
+    <p class="state-message">No quiz yet</p>
+  } @else {
+    <h2 class="text-heading" tabindex="-1" data-focus>Choose a quiz</h2>
+    <p class="muted">You don't need to know anything about {{ specializationName() }} yet. The quizzes show you what the course is like, so
+      that you can find out if it is for you. Take them in any order, as many times as you like.</p>
+    <div class="quiz-grid">
+      @for (card of mainCards(); track card.type) {
+        <article class="info-card">
+          <h3>{{ title(card) }}</h3>
+          <p>{{ description(card) }}</p>
+          <ng-container [ngTemplateOutlet]="cardFooter" [ngTemplateOutletContext]="{ $implicit: card }" />
+        </article>
+      }
+    </div>
+
+    @if (topicCards().length > 0) {
+      <h2 class="text-heading specific">Specific: pick a language or tool</h2>
+      <div class="quiz-grid topics">
+        @for (card of topicCards(); track card.topicSlug) {
+          <article class="info-card">
+            <h3>{{ title(card) }}</h3>
+            <ng-container [ngTemplateOutlet]="cardFooter" [ngTemplateOutletContext]="{ $implicit: card }" />
+          </article>
+        }
+      </div>
+    }
+  }
+} @else if (cards.error()) {
+  <p class="state-message">We could not load the quizzes. Please refresh the page.</p>
+} @else {
+  <mat-spinner diameter="40" />
+}
+
+<ng-template #cardFooter let-card>
+  <span class="card-meta">{{ card.questionCount }} {{ card.questionCount === 1 ? 'question' : 'questions' }}</span>
+  @if (card.bestScorePercent !== null) {
+    <span class="scores">
+      Best {{ card.bestScorePercent }}% ({{ isPass(card.bestScorePercent) ? 'Pass' : 'Fail' }}), latest
+      {{ card.latestScorePercent }}%, {{ card.attemptCount }}
+      {{ card.attemptCount === 1 ? 'attempt' : 'attempts' }}
+    </span>
+  }
+  <button
+    mat-flat-button
+    type="button"
+    class="card-action"
+    [disabled]="busy()"
+    [attr.aria-label]="(card.attemptCount > 0 ? 'Retake the ' : 'Start the ') + title(card) + ' quiz'"
+    (click)="start(card)"
+  >
+    {{ card.attemptCount > 0 ? 'Retake' : 'Start' }}
+  </button>
+</ng-template>

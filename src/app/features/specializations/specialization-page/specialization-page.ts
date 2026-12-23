@@ -1,8 +1,9 @@
-import { NgTemplateOutlet } from '@angular/common';
+import { Location, NgTemplateOutlet } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
-import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, input, linkedSignal, signal } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
+import { MatDialog } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
@@ -11,13 +12,20 @@ import { MatTabsModule } from '@angular/material/tabs';
 import { Title } from '@angular/platform-browser';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../../core/auth/auth.service';
+import { QuizzesService } from '../../../core/quizzes/quizzes.service';
 import { SpecializationPage } from '../../../core/specializations/specializations.models';
 import { SpecializationsService } from '../../../core/specializations/specializations.service';
+import { readApiError } from '../../../shared/api-errors';
+import { ConfirmDialog, ConfirmDialogData } from '../../../shared/confirm-dialog/confirm-dialog';
 import { fullRand, shortRand, withArticle } from '../../../shared/rand';
+import { QuizTab } from '../quiz-tab/quiz-tab';
+
+const QUIZ_TAB = 1;
 
 /**
  * Specialization page (FR-SPC): tabs for Information, Comprehension quiz and Videos.
- * Visitors can read the Information tab; the other two ask them to log in (FR-SPC-10).
+ * Visitors can read the Information tab; the other two ask them to log in (FR-SPC-10) and
+ * then to enrol (FR-ENR-03).
  */
 @Component({
   selector: 'app-specialization-page',
@@ -29,6 +37,7 @@ import { fullRand, shortRand, withArticle } from '../../../shared/rand';
     MatProgressSpinnerModule,
     MatTabsModule,
     NgTemplateOutlet,
+    QuizTab,
     RouterLink,
   ],
   templateUrl: './specialization-page.html',
@@ -39,15 +48,37 @@ export class SpecializationPageComponent {
   private readonly specializationsService = inject(SpecializationsService);
   private readonly router = inject(Router);
   private readonly title = inject(Title);
+  private readonly location = inject(Location);
+  private readonly dialog = inject(MatDialog);
+  private readonly quizzesService = inject(QuizzesService);
   protected readonly auth = inject(AuthService);
 
   /** From the :slug route parameter. */
   readonly slug = input.required<string>();
 
+  /** From the route data: "quiz" opens the Comprehension quiz tab. */
+  readonly tab = input<string>();
+
+  protected readonly selectedTab = linkedSignal<number>(() =>
+    this.tab() === 'quiz' ? QUIZ_TAB : 0,
+  );
+
   protected readonly page = rxResource({
     params: () => this.slug(),
     stream: ({ params: slug }) => this.specializationsService.getSpecialization(slug),
   });
+
+  /** Only asked for when logged in (FR-ENR-01). */
+  protected readonly enrolment = rxResource({
+    params: () => (this.auth.isAuthenticated() ? this.slug() : undefined),
+    stream: ({ params: slug }) => this.quizzesService.getEnrolment(slug),
+  });
+
+  protected readonly isEnrolled = computed(
+    () => this.enrolment.hasValue() && this.enrolment.value().isEnrolled,
+  );
+  protected readonly enrolBusy = signal(false);
+  protected readonly enrolError = signal('');
 
   private readonly value = computed(() => (this.page.hasValue() ? this.page.value() : undefined));
 
@@ -69,7 +100,7 @@ export class SpecializationPageComponent {
   });
 
   /** Where the login buttons on the Quiz and Videos tabs send the visitor back to. */
-  protected readonly returnUrl = computed(() => `/specializations/${this.slug()}`);
+  protected readonly returnUrl = computed(() => this.tabUrl(this.selectedTab()));
 
   constructor() {
     effect(() => {
@@ -82,6 +113,57 @@ export class SpecializationPageComponent {
         this.title.setTitle(`${value.name} | Indlela STEM`);
       }
     });
+  }
+
+  /** Keeps the address in step with the tab, so it can be shared or refreshed. */
+  protected onTabChange(index: number): void {
+    this.selectedTab.set(index);
+    this.location.replaceState(this.tabUrl(index));
+  }
+
+  protected enrol(): void {
+    this.saveEnrolment(true);
+  }
+
+  protected confirmUnenrol(name: string): void {
+    const data: ConfirmDialogData = {
+      title: `Unenrol from ${name}?`,
+      message: 'Your quiz scores are kept. You can enrol again at any time.',
+      confirmLabel: 'Unenrol',
+    };
+    this.dialog
+      .open(ConfirmDialog, { data, maxWidth: 420 })
+      .afterClosed()
+      .subscribe((confirmed) => {
+        if (confirmed) {
+          this.saveEnrolment(false);
+        }
+      });
+  }
+
+  private saveEnrolment(enrol: boolean): void {
+    if (this.enrolBusy()) {
+      return;
+    }
+    this.enrolBusy.set(true);
+    this.enrolError.set('');
+    const request = enrol
+      ? this.quizzesService.enrol(this.slug())
+      : this.quizzesService.unenrol(this.slug());
+    request.subscribe({
+      next: (status) => {
+        this.enrolment.set(status);
+        this.enrolBusy.set(false);
+      },
+      error: (error: unknown) => {
+        this.enrolError.set(readApiError(error).message);
+        this.enrolBusy.set(false);
+      },
+    });
+  }
+
+  private tabUrl(index: number): string {
+    return `/specializations/${this.slug()}${index === QUIZ_TAB ? '/quiz' : ''}`;
   }
 
   /** "software developer", or the specialization's name when no title is set. */
