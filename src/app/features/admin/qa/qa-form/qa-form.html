@@ -1,0 +1,343 @@
+<div class="title-row">
+  <h1 class="section-title">
+    {{ id() ? existing()?.name || 'Edit specialization' : 'Add specialization' }}
+  </h1>
+  <nav class="breadcrumb" aria-label="Breadcrumb">
+    <a routerLink="/admin/qa">Q and A</a>
+    <span class="separator" aria-hidden="true">&rsaquo;</span>
+    <span aria-current="page">{{ id() ? 'Edit' : 'Add' }}</span>
+  </nav>
+</div>
+
+@if (loadError()) {
+  <p class="state-message">
+    {{ loadError() }}
+    <button mat-button type="button" (click)="load()">Try again</button>
+  </p>
+} @else if (options(); as choices) {
+  @if (existing()?.status === 'Hidden') {
+    <p class="notice">
+      This specialization is hidden. Publish it from the Q and A list when it is ready.
+    </p>
+  }
+  @if (problems().length > 0) {
+    <div class="dialog-error" role="alert">
+      @for (problem of problems(); track $index) {
+        <p>{{ problem }}</p>
+      }
+    </div>
+  }
+
+  <mat-stepper
+    linear
+    labelPosition="bottom"
+    animationDuration="0"
+    class="stages"
+    (selectionChange)="onStep($event)"
+  >
+    <!-- ---------- Stage 1 ---------- -->
+    <mat-step [stepControl]="form" label="Introduction">
+      <form [formGroup]="form" class="introduction" novalidate (ngSubmit)="finishIntroduction()">
+        <section class="text-card">
+          <h2 class="text-heading">The specialization</h2>
+          <div class="pair">
+            <mat-form-field appearance="outline">
+              <mat-label>STEM field</mat-label>
+              <mat-select formControlName="fieldId">
+                @for (field of choices.fields; track field.id) {
+                  <mat-option [value]="field.id">{{ field.name }}</mat-option>
+                }
+              </mat-select>
+              <mat-error>{{ message('fieldId') }}</mat-error>
+            </mat-form-field>
+            <mat-form-field appearance="outline">
+              <mat-label>Name</mat-label>
+              <input matInput formControlName="name" maxlength="150" autocomplete="off" />
+              <mat-error>{{ message('name') }}</mat-error>
+            </mat-form-field>
+          </div>
+
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-label>Short introduction</mat-label>
+            <textarea matInput formControlName="cardIntro" rows="2" maxlength="300"></textarea>
+            <mat-hint>Shown on the card, on the STEM field page.</mat-hint>
+            <mat-hint align="end">{{ form.controls.cardIntro.value.length }} / 300</mat-hint>
+            <mat-error>{{ message('cardIntro') }}</mat-error>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-label>Overview</mat-label>
+            <textarea matInput formControlName="overview" rows="10" maxlength="8000"></textarea>
+            <mat-hint
+              >Leave a blank line for a new paragraph. Start a line with &bull; for a bullet
+              point.</mat-hint
+            >
+            <mat-hint align="end">{{ form.controls.overview.value.length }} / 8000</mat-hint>
+            <mat-error>{{ message('overview') }}</mat-error>
+          </mat-form-field>
+
+          <div class="pair">
+            <mat-form-field appearance="outline">
+              <mat-label>What one person is called (optional)</mat-label>
+              <input
+                matInput
+                formControlName="practitionerTitle"
+                maxlength="100"
+                placeholder="software developer"
+                autocomplete="off"
+              />
+              <mat-hint>For the heading "What is a software developer?"</mat-hint>
+              <mat-error>{{ message('practitionerTitle') }}</mat-error>
+            </mat-form-field>
+            <mat-form-field appearance="outline">
+              <mat-label>What more than one are called (optional)</mat-label>
+              <input
+                matInput
+                formControlName="practitionerTitlePlural"
+                maxlength="100"
+                placeholder="software developers"
+                autocomplete="off"
+              />
+              <mat-error>{{ message('practitionerTitlePlural') }}</mat-error>
+            </mat-form-field>
+          </div>
+        </section>
+
+        <section class="text-card">
+          <h2 class="text-heading">School subjects</h2>
+          <p class="muted">Choose at least one subject, required or recommended.</p>
+          <div class="pair">
+            <mat-form-field appearance="outline">
+              <mat-label>Required</mat-label>
+              <mat-select formControlName="requiredSubjects" multiple>
+                @for (subject of choices.subjects; track subject.id) {
+                  <mat-option
+                    [value]="subject.id"
+                    [disabled]="recommendedSubjects().includes(subject.id)"
+                    >{{ subject.name }}</mat-option
+                  >
+                }
+              </mat-select>
+            </mat-form-field>
+            <mat-form-field appearance="outline">
+              <mat-label>Recommended</mat-label>
+              <mat-select formControlName="recommendedSubjects" multiple>
+                @for (subject of choices.subjects; track subject.id) {
+                  <mat-option
+                    [value]="subject.id"
+                    [disabled]="requiredSubjects().includes(subject.id)"
+                    >{{ subject.name }}</mat-option
+                  >
+                }
+              </mat-select>
+            </mat-form-field>
+          </div>
+          @if (checked() && form.hasError('subjects')) {
+            <p class="field-error subjects-error" role="alert">
+              Choose at least one school subject.
+            </p>
+          }
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-label>Note on the subjects (optional)</mat-label>
+            <textarea matInput formControlName="subjectsNote" rows="2" maxlength="500"></textarea>
+            <mat-hint>For example the marks that universities ask for.</mat-hint>
+            <mat-hint align="end">{{ form.controls.subjectsNote.value.length }} / 500</mat-hint>
+            <mat-error>{{ message('subjectsNote') }}</mat-error>
+          </mat-form-field>
+        </section>
+
+        <!-- FR-QA-08 -->
+        <section class="text-card">
+          <h2 class="text-heading">Tertiary institutions</h2>
+          <app-text-list-input
+            formControlName="institutions"
+            label="Institution that offers this specialization"
+            placeholder="University of Cape Town"
+            [max]="choices.maxInstitutions"
+            [maxLength]="200"
+            [error]="listMessage('institutions')"
+          />
+        </section>
+
+        <!-- FR-QA-09 -->
+        <section class="text-card">
+          <h2 class="text-heading">Technologies and tools</h2>
+          <app-text-list-input
+            formControlName="tools"
+            label="Digital or physical tool"
+            placeholder="Visual Studio Code"
+            [max]="choices.maxTools"
+            [maxLength]="100"
+            [error]="listMessage('tools')"
+          />
+          <mat-form-field appearance="outline" subscriptSizing="dynamic" class="after-list">
+            <mat-label>How the tools are used (optional)</mat-label>
+            <textarea matInput formControlName="toolsSummary" rows="4" maxlength="8000"></textarea>
+            <mat-hint align="end">{{ form.controls.toolsSummary.value.length }} / 8000</mat-hint>
+            <mat-error>{{ message('toolsSummary') }}</mat-error>
+          </mat-form-field>
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-label>In more detail (optional)</mat-label>
+            <textarea matInput formControlName="toolsDetail" rows="6" maxlength="8000"></textarea>
+            <mat-hint align="end">{{ form.controls.toolsDetail.value.length }} / 8000</mat-hint>
+            <mat-error>{{ message('toolsDetail') }}</mat-error>
+          </mat-form-field>
+        </section>
+
+        <section class="text-card">
+          <h2 class="text-heading">Notable companies (optional)</h2>
+          <app-text-list-input
+            formControlName="companies"
+            label="Company"
+            [max]="choices.maxCompanies"
+            [maxLength]="150"
+            [error]="listMessage('companies')"
+          />
+        </section>
+
+        <section class="text-card">
+          <h2 class="text-heading">Salary range (optional)</h2>
+          <p class="muted">Before tax, for a year, in rand.</p>
+          <div class="triple">
+            <mat-form-field appearance="outline">
+              <mat-label>Lowest, for a beginner</mat-label>
+              <span matTextPrefix>R&nbsp;</span>
+              <input matInput type="number" formControlName="salaryMinAnnual" min="0" step="1000" />
+              <mat-error>{{ message('salaryMinAnnual') }}</mat-error>
+            </mat-form-field>
+            <mat-form-field appearance="outline">
+              <mat-label>Highest, most senior position</mat-label>
+              <span matTextPrefix>R&nbsp;</span>
+              <input matInput type="number" formControlName="salaryMaxAnnual" min="0" step="1000" />
+              <mat-error>{{ message('salaryMaxAnnual') }}</mat-error>
+            </mat-form-field>
+            <mat-form-field appearance="outline">
+              <mat-label>Year last checked</mat-label>
+              <input
+                matInput
+                type="number"
+                formControlName="salaryUpdatedYear"
+                min="2000"
+                max="2100"
+              />
+              <mat-error>{{ message('salaryUpdatedYear') }}</mat-error>
+            </mat-form-field>
+          </div>
+          @if (form.getError('salary'); as problem) {
+            <p class="field-error">{{ problem }}</p>
+          } @else if (salaryPreview()) {
+            <p class="muted">Users see: {{ salaryPreview() }} per year</p>
+          }
+        </section>
+
+        <div class="stage-actions">
+          <a mat-button routerLink="/admin/qa">Cancel</a>
+          @if (existing()) {
+            <button mat-stroked-button type="button" [disabled]="saving()" (click)="submit()">
+              {{ saving() ? 'Saving...' : 'Save changes' }}
+            </button>
+          }
+          <button mat-flat-button type="submit">Next: Quiz</button>
+        </div>
+      </form>
+    </mat-step>
+
+    <!-- ---------- Stage 2 ---------- -->
+    <mat-step label="Quiz" optional>
+      <section class="text-card">
+        <h2 class="text-heading">Comprehension quiz</h2>
+        <div class="quiz-head">
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-label>Quiz type</mat-label>
+            <mat-select [value]="quizType()" (valueChange)="quizType.set($event)">
+              @for (type of quizTypes(); track type.value) {
+                <mat-option [value]="type.value">{{ type.label }} ({{ type.count }})</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+          <button mat-flat-button type="button" (click)="openQuestion(null)">
+            <mat-icon>add</mat-icon>
+            Add question
+          </button>
+        </div>
+        <p class="muted">
+          {{ quizDescription() }}
+        </p>
+        @if (!hasBasic()) {
+          <p class="notice coming-soon">
+            Users see "Coming soon" and cannot open this specialization until it has at least one
+            Basic question.
+          </p>
+        }
+
+        @for (group of groups(); track group.topic) {
+          @if (group.topic) {
+            <h3 class="topic">{{ group.topic }}</h3>
+          }
+          <app-item-list
+            [items]="group.items"
+            [label]="(group.topic || 'Quiz') + ' questions'"
+            (edit)="openQuestion(group.questions[$event])"
+            (remove)="removeQuestion(group.questions[$event])"
+            (move)="moveQuestion(group.questions, $event)"
+          />
+        } @empty {
+          <p class="empty">No questions of this type yet.</p>
+        }
+      </section>
+
+      <div class="stage-actions">
+        <button mat-button type="button" matStepperPrevious>Back</button>
+        @if (existing()) {
+          <button mat-stroked-button type="button" [disabled]="saving()" (click)="submit()">
+            {{ saving() ? 'Saving...' : 'Save changes' }}
+          </button>
+        }
+        <button mat-flat-button type="button" matStepperNext>Next: Videos</button>
+      </div>
+    </mat-step>
+
+    <!-- ---------- Stage 3 ---------- -->
+    <mat-step label="Videos" optional>
+      <section class="text-card">
+        <div class="quiz-head">
+          <h2 class="text-heading">Videos</h2>
+          <button
+            mat-flat-button
+            type="button"
+            [disabled]="videos().length >= choices.maxVideos"
+            (click)="openVideo(null)"
+          >
+            <mat-icon>add</mat-icon>
+            Add video
+          </button>
+        </div>
+        <p class="muted">
+          People talking about their journey at work and what they learned at tertiary level. Upload
+          a file, or link to YouTube or Vimeo.
+          {{ videos().length }} of {{ choices.maxVideos }}.
+        </p>
+        @if (videos().length > 0) {
+          <app-item-list
+            [items]="videoItems()"
+            label="Videos"
+            (edit)="openVideo($event)"
+            (remove)="removeVideo($event)"
+            (move)="moveVideo($event)"
+          />
+        } @else {
+          <p class="empty">No videos yet.</p>
+        }
+      </section>
+
+      <div class="stage-actions">
+        <button mat-button type="button" matStepperPrevious>Back</button>
+        <button mat-flat-button type="button" [disabled]="saving()" (click)="submit()">
+          {{ saving() ? 'Saving...' : existing() ? 'Save changes' : 'Submit and publish' }}
+        </button>
+      </div>
+    </mat-step>
+  </mat-stepper>
+} @else {
+  <div class="page-loading"><mat-spinner diameter="40" aria-label="Loading" /></div>
+}

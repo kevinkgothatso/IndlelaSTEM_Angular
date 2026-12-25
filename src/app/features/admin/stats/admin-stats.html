@@ -1,0 +1,153 @@
+<div class="header">
+  <h1 class="section-title">Stats</h1>
+  <div class="export">
+    <button
+      mat-stroked-button
+      type="button"
+      [disabled]="!shown() || exporting() !== null"
+      (click)="export('xlsx')"
+    >
+      <mat-icon>download</mat-icon>
+      {{ exporting() === 'xlsx' ? 'Exporting…' : 'Excel' }}
+    </button>
+    <button
+      mat-stroked-button
+      type="button"
+      [disabled]="!shown() || exporting() !== null"
+      (click)="export('csv')"
+    >
+      <mat-icon>download</mat-icon>
+      {{ exporting() === 'csv' ? 'Exporting…' : 'CSV' }}
+    </button>
+  </div>
+</div>
+<p class="page-intro">
+  Interest and performance per specialization. There is no personal information here, so you can
+  share the exported files with universities.
+</p>
+
+<div class="filters" role="search" aria-label="Stats">
+  <mat-form-field appearance="outline" subscriptSizing="dynamic">
+    <mat-label>From and to</mat-label>
+    <mat-date-range-input [formGroup]="dates" [rangePicker]="picker" [max]="today">
+      <input matStartDate formControlName="from" placeholder="DD/MM/YYYY" aria-label="From" />
+      <input matEndDate formControlName="to" placeholder="DD/MM/YYYY" aria-label="To" />
+    </mat-date-range-input>
+    <mat-datepicker-toggle matIconSuffix [for]="picker" />
+    <mat-date-range-picker #picker />
+    @if (dates.invalid) {
+      <mat-error>Enter two dates as DD/MM/YYYY, up to today, with the earlier one first.</mat-error>
+    }
+  </mat-form-field>
+
+  <mat-form-field appearance="outline" floatLabel="always" subscriptSizing="dynamic">
+    <mat-label>STEM field</mat-label>
+    <mat-select
+      [value]="query().fieldId"
+      (valueChange)="change({ fieldId: $event })"
+      placeholder="All"
+    >
+      <mat-option [value]="null">All</mat-option>
+      @for (field of fieldOptions(); track field.id) {
+        <mat-option [value]="field.id">{{ field.name }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+
+  <mat-slide-toggle [checked]="query().grouped" (change)="change({ grouped: $event.checked })">
+    Summary per STEM field
+  </mat-slide-toggle>
+</div>
+
+@if (stats.error()) {
+  <p class="state-message">
+    We could not load the statistics.
+    <button mat-button type="button" (click)="stats.reload()">Try again</button>
+  </p>
+} @else if (shown(); as table) {
+  <div class="table-card">
+    <div class="progress">
+      @if (stats.isLoading()) {
+        <mat-progress-bar mode="indeterminate" aria-label="Loading" />
+      }
+    </div>
+
+    <div class="table-scroll">
+      <table
+        mat-table
+        [dataSource]="table.rows"
+        matSort
+        [matSortActive]="query().sort"
+        [matSortDirection]="query().descending ? 'desc' : 'asc'"
+        matSortDisableClear
+        (matSortChange)="sortBy($event)"
+        aria-label="Statistics per specialization"
+      >
+        <ng-container matColumnDef="field">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>STEM field</th>
+          <td mat-cell *matCellDef="let row">{{ row.fieldName }}</td>
+          <td mat-footer-cell *matFooterCellDef>Total</td>
+        </ng-container>
+
+        <ng-container matColumnDef="name">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>Specialization</th>
+          <td mat-cell *matCellDef="let row" class="name">
+            {{ row.specialization ?? 'All specializations' }}
+            @if (row.status === 'hidden' || row.status === 'deleted') {
+              <span class="tag">{{ row.status === 'hidden' ? 'Hidden' : 'Deleted' }}</span>
+            }
+          </td>
+          <td mat-footer-cell *matFooterCellDef></td>
+        </ng-container>
+
+        @for (column of figureColumns; track column.key) {
+          <ng-container [matColumnDef]="column.key">
+            <th
+              mat-header-cell
+              *matHeaderCellDef
+              mat-sort-header
+              start="desc"
+              arrowPosition="before"
+              class="number"
+            >
+              {{ column.label }}
+            </th>
+            <td mat-cell *matCellDef="let row" class="number">
+              @let value = row.figures[column.key];
+              {{ value === null ? '–' : (value | number: (column.isPercent ? '1.1-1' : '1.0-0'))
+              }}{{ column.isPercent && value !== null ? '%' : '' }}
+            </td>
+            <td mat-footer-cell *matFooterCellDef class="number">
+              @let total = table.totals[column.key];
+              {{ total === null ? '–' : (total | number: (column.isPercent ? '1.1-1' : '1.0-0'))
+              }}{{ column.isPercent && total !== null ? '%' : '' }}
+            </td>
+          </ng-container>
+        }
+
+        <tr mat-header-row *matHeaderRowDef="columns"></tr>
+        <tr
+          mat-row
+          *matRowDef="let row; columns: columns"
+          [class.summary]="row.specialization === null"
+        ></tr>
+        <tr mat-footer-row *matFooterRowDef="columns"></tr>
+        <tr *matNoDataRow>
+          <td class="no-data" [attr.colspan]="columns.length">
+            This STEM field has no specializations yet.
+          </td>
+        </tr>
+      </table>
+    </div>
+  </div>
+
+  <ul class="notes">
+    <li>Averages use each person's best score in the period. The pass mark is 50%.</li>
+    <li>Tests count once they are submitted.</li>
+    <li>
+      In the totals, a person who took quizzes in two specializations is counted as two quiz takers.
+    </li>
+  </ul>
+} @else {
+  <div class="page-loading"><mat-spinner diameter="40" aria-label="Loading" /></div>
+}

@@ -1,0 +1,110 @@
+/* The stages are white cards on the grey page, so the stepper itself has no background. */
+.stages {
+  --mat-stepper-container-color: transparent;
+
+  background: transparent;
+
+  ::ng-deep .mat-horizontal-content-container {
+    padding: 0;
+  }
+}
+
+.introduction .text-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.text-card .text-heading {
+  margin-bottom: 4px;
+}
+
+.pair,
+.triple {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.triple {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.after-list {
+  margin-top: 16px;
+}
+
+.muted {
+  margin: 0;
+  color: var(--color-text-muted);
+  line-height: 1.5;
+}
+
+.field-error {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--color-tertiary);
+}
+
+.notice {
+  margin: 0 0 16px;
+  padding: 10px 12px;
+  background: var(--color-white);
+  border-left: 4px solid var(--color-secondary-alt);
+}
+
+.coming-soon {
+  margin: 12px 0 0;
+  background: #f5f6fb;
+}
+
+.dialog-error p {
+  margin: 0;
+}
+
+.quiz-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin: 12px 0;
+}
+
+.topic {
+  margin: 24px 0 8px;
+  font: 600 1rem var(--font-body);
+  color: var(--color-primary);
+}
+
+app-item-list {
+  display: block;
+  margin-top: 16px;
+}
+
+.topic + app-item-list {
+  margin-top: 0;
+}
+
+.empty {
+  margin: 16px 0 0;
+  padding: 24px;
+  text-align: center;
+  color: var(--color-text-muted);
+  background: #f5f6fb;
+  border-radius: var(--radius);
+}
+
+.stage-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+@media (max-width: 700px) {
+  .pair,
+  .triple {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

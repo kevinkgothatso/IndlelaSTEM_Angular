@@ -6,8 +6,8 @@ import {
 } from '@angular/core';
 import {
   provideHttpClient,
-  withFetch,
   withInterceptors,
+  withXhr,
   withXsrfConfiguration,
 } from '@angular/common/http';
 import { DateAdapter, MAT_DATE_FORMATS, MAT_DATE_LOCALE } from '@angular/material/core';
@@ -22,7 +22,8 @@ export const appConfig: ApplicationConfig = {
     provideBrowserGlobalErrorListeners(),
     provideRouter(routes, withComponentInputBinding()),
     provideHttpClient(
-      withFetch(),
+      // Not fetch: it cannot report the progress of an upload (FR-QA-20).
+      withXhr(),
       // The API sets the XSRF-TOKEN cookie; HttpClient sends it back on POST/PUT/DELETE.
       withXsrfConfiguration({ cookieName: 'XSRF-TOKEN', headerName: 'X-XSRF-TOKEN' }),
       withInterceptors([authErrorInterceptor]),

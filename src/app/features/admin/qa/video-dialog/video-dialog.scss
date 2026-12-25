@@ -1,0 +1,7 @@
+.source {
+  --mat-button-toggle-selected-state-background-color: var(--color-primary);
+  --mat-button-toggle-selected-state-text-color: var(--color-white);
+
+  flex-shrink: 0;
+  align-self: flex-start;
+}

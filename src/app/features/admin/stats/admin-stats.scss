@@ -1,0 +1,111 @@
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.export {
+  display: flex;
+  gap: 8px;
+}
+
+.page-intro {
+  margin-bottom: 24px;
+}
+
+.filters {
+  display: grid;
+  grid-template-columns: 300px 240px auto;
+  align-items: center;
+  justify-content: start;
+  gap: 16px;
+  margin-bottom: 16px;
+
+  @media (max-width: 860px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.table-card {
+  overflow: hidden;
+  background: var(--color-white);
+  border-radius: var(--radius);
+  box-shadow: 0 2px 10px rgba(56, 68, 115, 0.08);
+}
+
+/* Keeps its height, so the table does not jump while it loads. */
+.progress {
+  height: 4px;
+}
+
+.table-scroll {
+  overflow-x: auto;
+}
+
+table {
+  --mat-table-row-item-outline-color: #e3e5ee;
+
+  width: 100%;
+  min-width: 1080px;
+}
+
+th,
+td {
+  padding-inline: 12px;
+}
+
+th {
+  padding-block: 8px;
+  color: var(--color-primary);
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.number {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.name {
+  font-weight: 600;
+}
+
+.summary {
+  background: #eceef9;
+
+  td {
+    font-weight: 600;
+  }
+}
+
+.mat-mdc-footer-cell {
+  border-top: 2px solid var(--color-primary);
+  font-weight: 700;
+  color: var(--color-primary);
+}
+
+.tag {
+  margin-left: 8px;
+  padding: 2px 10px;
+  border-radius: 12px;
+  font-size: 0.8rem;
+  font-weight: 500;
+  background: #e3e5ee;
+  color: var(--color-text);
+}
+
+.no-data {
+  padding: 32px;
+  text-align: center;
+  color: var(--color-text-muted);
+}
+
+.notes {
+  margin: 16px 0 0;
+  padding-left: 20px;
+  font-size: 0.9rem;
+  line-height: 1.6;
+  color: var(--color-text-muted);
+}

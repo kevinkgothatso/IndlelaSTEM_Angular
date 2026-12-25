@@ -1,8 +1,8 @@
 import { Routes } from '@angular/router';
 import { adminGuard, authGuard, guestGuard, testYourselfGuard } from './core/auth/auth.guards';
+import { leaveGuard } from './shared/leave-guard';
 
-const placeholder = () =>
-  import('./shared/placeholder/placeholder-page').then((m) => m.PlaceholderPage);
+const qaForm = () => import('./features/admin/qa/qa-form/qa-form').then((m) => m.QaForm);
 const errorPage = () => import('./features/errors/error-page').then((m) => m.ErrorPage);
 const notFound = {
   code: '404',
@@ -83,6 +83,16 @@ export const routes: Routes = [
         title: 'Comprehension quiz | Indlela STEM',
       },
       {
+        // FR-VID: the same page, opened on the Videos tab.
+        path: 'specializations/:slug/videos',
+        loadComponent: () =>
+          import('./features/specializations/specialization-page/specialization-page').then(
+            (m) => m.SpecializationPageComponent,
+          ),
+        data: { tab: 'videos' },
+        title: 'Videos | Indlela STEM',
+      },
+      {
         // FR-TEST: only when the user turned it on in their account.
         path: 'tests',
         canActivate: [authGuard, testYourselfGuard],
@@ -123,16 +133,30 @@ export const routes: Routes = [
         canActivate: [adminGuard],
         children: [
           {
+            // FR-STAT
             path: 'stats',
-            loadComponent: placeholder,
-            data: { heading: 'Stats', icon: 'insights' },
+            loadComponent: () =>
+              import('./features/admin/stats/admin-stats').then((m) => m.AdminStats),
             title: 'Stats | Indlela STEM',
           },
           {
+            // FR-QA
             path: 'qa',
-            loadComponent: placeholder,
-            data: { heading: 'Q and A', icon: 'edit_note' },
+            loadComponent: () =>
+              import('./features/admin/qa/qa-list/qa-list').then((m) => m.QaList),
             title: 'Q and A | Indlela STEM',
+          },
+          {
+            path: 'qa/new',
+            canDeactivate: [leaveGuard],
+            loadComponent: qaForm,
+            title: 'Add specialization | Indlela STEM',
+          },
+          {
+            path: 'qa/:id',
+            canDeactivate: [leaveGuard],
+            loadComponent: qaForm,
+            title: 'Edit specialization | Indlela STEM',
           },
           {
             path: 'reference/fields',

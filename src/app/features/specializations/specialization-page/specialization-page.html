@@ -88,9 +88,16 @@
           </section>
         }
 
-        @if (spec.toolsSummary || spec.toolsDetail) {
+        @if (spec.tools.length > 0 || spec.toolsSummary || spec.toolsDetail) {
           <section class="text-card">
             <h2 class="text-heading">What technologies and tools do {{ practitioners(spec) }} use?</h2>
+            @if (spec.tools.length > 0) {
+              <ul class="chip-list tools" aria-label="Tools">
+                @for (tool of spec.tools; track tool) {
+                  <li>{{ tool }}</li>
+                }
+              </ul>
+            }
             @if (spec.toolsSummary) {
               <p class="long-text">{{ spec.toolsSummary }}</p>
             }
@@ -191,16 +198,22 @@
     </mat-tab>
 
     <mat-tab label="Videos">
-      <div class="tab-body">
-        <ng-container *ngTemplateOutlet="gated; context: { what: 'watch the videos', icon: 'smart_display' }" />
-      </div>
+      <ng-template matTabContent>
+        <div class="tab-body">
+          @if (isEnrolled()) {
+            <app-videos-tab [slug]="slug()" [active]="videosOpen()" />
+          } @else {
+            <ng-container *ngTemplateOutlet="gated; context: { what: 'watch the videos', icon: 'smart_display' }" />
+          }
+        </div>
+      </ng-template>
     </mat-tab>
   </mat-tab-group>
 
   <ng-template #gated let-what="what" let-icon="icon">
     <div class="text-card gated">
       <mat-icon class="gated-icon" aria-hidden="true">{{ icon }}</mat-icon>
-      @if (auth.isAuthenticated() && !isEnrolled()) {
+      @if (auth.isAuthenticated()) {
         @if (enrolment.error()) {
           <p>We could not check your enrolment. Please refresh the page.</p>
         } @else {
@@ -209,8 +222,6 @@
             Enrol
           </button>
         }
-      } @else if (auth.isAuthenticated()) {
-        <p>This is coming soon. You will be able to {{ what }} for {{ spec.name }} here.</p>
       } @else {
         <p>Log in to {{ what }} for {{ spec.name }}.</p>
         <div class="gated-actions">

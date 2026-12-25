@@ -19,8 +19,11 @@ import { readApiError } from '../../../shared/api-errors';
 import { ConfirmDialog, ConfirmDialogData } from '../../../shared/confirm-dialog/confirm-dialog';
 import { fullRand, shortRand, withArticle } from '../../../shared/rand';
 import { QuizTab } from '../quiz-tab/quiz-tab';
+import { VideosTab } from '../videos-tab/videos-tab';
 
-const QUIZ_TAB = 1;
+/** The "tab" of the route data and the end of the address, in the order of the tabs. */
+const TABS = ['', 'quiz', 'videos'];
+const VIDEOS_TAB = 2;
 
 /**
  * Specialization page (FR-SPC): tabs for Information, Comprehension quiz and Videos.
@@ -39,6 +42,7 @@ const QUIZ_TAB = 1;
     NgTemplateOutlet,
     QuizTab,
     RouterLink,
+    VideosTab,
   ],
   templateUrl: './specialization-page.html',
   styleUrl: './specialization-page.scss',
@@ -56,12 +60,13 @@ export class SpecializationPageComponent {
   /** From the :slug route parameter. */
   readonly slug = input.required<string>();
 
-  /** From the route data: "quiz" opens the Comprehension quiz tab. */
+  /** From the route data: "quiz" or "videos" opens that tab. */
   readonly tab = input<string>();
 
   protected readonly selectedTab = linkedSignal<number>(() =>
-    this.tab() === 'quiz' ? QUIZ_TAB : 0,
+    Math.max(0, TABS.indexOf(this.tab() ?? '')),
   );
+  protected readonly videosOpen = computed(() => this.selectedTab() === VIDEOS_TAB);
 
   protected readonly page = rxResource({
     params: () => this.slug(),
@@ -163,7 +168,7 @@ export class SpecializationPageComponent {
   }
 
   private tabUrl(index: number): string {
-    return `/specializations/${this.slug()}${index === QUIZ_TAB ? '/quiz' : ''}`;
+    return `/specializations/${this.slug()}${index > 0 ? `/${TABS[index]}` : ''}`;
   }
 
   /** "software developer", or the specialization's name when no title is set. */

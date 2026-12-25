@@ -1,0 +1,111 @@
+<h2 mat-dialog-title>{{ title }}</h2>
+
+<form [formGroup]="form" (ngSubmit)="save()" novalidate>
+  <mat-dialog-content class="dialog-content">
+    @if (isSpecific) {
+      <mat-form-field appearance="outline">
+        <mat-label>Language or tool</mat-label>
+        <input
+          matInput
+          formControlName="topic"
+          maxlength="50"
+          [matAutocomplete]="topics"
+          autocomplete="off"
+        />
+        <mat-autocomplete #topics="matAutocomplete">
+          @for (topic of topicChoices(); track topic) {
+            <mat-option [value]="topic">{{ topic }}</mat-option>
+          }
+        </mat-autocomplete>
+        <mat-hint>For example CSS. Each one has its own quiz and score.</mat-hint>
+        <mat-error>{{ message(form.controls.topic) }}</mat-error>
+      </mat-form-field>
+    }
+
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <mat-label>Statement{{ isSpecific ? ' (optional)' : '' }}</mat-label>
+      <textarea matInput formControlName="statement" rows="4" maxlength="2000"></textarea>
+      <mat-hint>Explains the idea in plain words, before the question is asked.</mat-hint>
+      <mat-hint align="end">{{ form.controls.statement.value.length }} / 2000</mat-hint>
+      <mat-error>{{ message(form.controls.statement) }}</mat-error>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <mat-label>Code snippet (optional)</mat-label>
+      <textarea
+        matInput
+        formControlName="codeSnippet"
+        class="code"
+        rows="3"
+        maxlength="2000"
+        spellcheck="false"
+      ></textarea>
+      <mat-hint>Shown above the question, with its spaces and line breaks.</mat-hint>
+      <mat-error>{{ message(form.controls.codeSnippet) }}</mat-error>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <mat-label>Question</mat-label>
+      <textarea matInput formControlName="text" rows="2" maxlength="500"></textarea>
+      <mat-hint align="end">{{ form.controls.text.value.length }} / 500</mat-hint>
+      <mat-error>{{ message(form.controls.text) }}</mat-error>
+    </mat-form-field>
+
+    <fieldset>
+      <legend>Options: select the correct one</legend>
+      <mat-radio-group
+        aria-label="Correct option"
+        [value]="correct()"
+        (change)="correct.set($event.value)"
+        formArrayName="options"
+      >
+        @for (option of options.controls; track option; let i = $index) {
+          <div class="option">
+            <mat-radio-button [value]="i" [aria-label]="'Option ' + (i + 1) + ' is correct'" />
+            <mat-form-field appearance="outline" subscriptSizing="dynamic">
+              <mat-label>Option {{ i + 1 }}</mat-label>
+              <input matInput [formControlName]="i" maxlength="200" autocomplete="off" />
+              <mat-error>{{ message(option) }}</mat-error>
+            </mat-form-field>
+            <button
+              mat-icon-button
+              type="button"
+              [disabled]="options.length <= minOptions"
+              [attr.aria-label]="'Remove option ' + (i + 1)"
+              (click)="removeOption(i)"
+            >
+              <mat-icon>close</mat-icon>
+            </button>
+          </div>
+        }
+      </mat-radio-group>
+      @if (options.length < maxOptions) {
+        <button mat-button type="button" (click)="addOption()">
+          <mat-icon>add</mat-icon>
+          Add option
+        </button>
+      }
+      @if (submitted() && correct() === null) {
+        <p class="dialog-error" role="alert">Select the correct option.</p>
+      }
+      @if (submitted() && message(options)) {
+        <p class="dialog-error" role="alert">{{ message(options) }}</p>
+      }
+    </fieldset>
+
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <mat-label>Explanation (optional)</mat-label>
+      <textarea matInput formControlName="explanation" rows="2" maxlength="1000"></textarea>
+      <mat-hint>Shown with the result, after the user has answered.</mat-hint>
+      <mat-hint align="end">{{ form.controls.explanation.value.length }} / 1000</mat-hint>
+      <mat-error>{{ message(form.controls.explanation) }}</mat-error>
+    </mat-form-field>
+  </mat-dialog-content>
+
+  <mat-dialog-actions align="end">
+    <button mat-button type="button" mat-dialog-close>Cancel</button>
+    <button mat-flat-button type="submit">
+      {{ data.question ? 'Update question' : 'Add question' }}
+    </button>
+  </mat-dialog-actions>
+</form>

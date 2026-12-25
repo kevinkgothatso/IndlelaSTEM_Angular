@@ -1,0 +1,196 @@
+<div class="header">
+  <div>
+    <h1 class="section-title">Q and A</h1>
+    <p class="page-intro">
+      Add and edit specializations with their information, quizzes and videos. Hidden
+      specializations are not shown to users. One without a Basic quiz says "Coming soon" and cannot
+      be opened.
+    </p>
+  </div>
+  <a mat-flat-button routerLink="/admin/qa/new">
+    <mat-icon>add</mat-icon>
+    Add specialization
+  </a>
+</div>
+
+@if (page(); as counts) {
+  <dl class="counts">
+    <div>
+      <dt>Published</dt>
+      <dd>{{ counts.publishedCount }}</dd>
+    </div>
+    <div>
+      <dt>Hidden</dt>
+      <dd>{{ counts.hiddenCount }}</dd>
+    </div>
+  </dl>
+}
+
+<div class="filters" role="search" aria-label="Specializations">
+  <mat-form-field appearance="outline" class="search" subscriptSizing="dynamic">
+    <mat-label>Search by name</mat-label>
+    <mat-icon matPrefix>search</mat-icon>
+    <input matInput [formControl]="search" maxlength="150" autocomplete="off" />
+    @if (search.value) {
+      <button
+        matSuffix
+        mat-icon-button
+        type="button"
+        aria-label="Clear search"
+        (click)="search.setValue('')"
+      >
+        <mat-icon>close</mat-icon>
+      </button>
+    }
+  </mat-form-field>
+
+  <mat-form-field appearance="outline" subscriptSizing="dynamic">
+    <mat-label>STEM field</mat-label>
+    <mat-select [value]="query().fieldId" (valueChange)="filterField($event)" placeholder="All">
+      <mat-option [value]="null">All</mat-option>
+      @for (field of fields(); track field.id) {
+        <mat-option [value]="field.id">{{ field.name }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+
+  <mat-form-field appearance="outline" subscriptSizing="dynamic">
+    <mat-label>Status</mat-label>
+    <mat-select [value]="query().status" (valueChange)="filterStatus($event)" placeholder="All">
+      <mat-option [value]="null">All</mat-option>
+      <mat-option value="Published">Published</mat-option>
+      <mat-option value="Hidden">Hidden</mat-option>
+    </mat-select>
+  </mat-form-field>
+</div>
+
+@if (loadError()) {
+  <p class="state-message">
+    We could not load the specializations.
+    <button mat-button type="button" (click)="load()">Try again</button>
+  </p>
+} @else if (page(); as current) {
+  <div class="table-card">
+    <div class="progress">
+      @if (loading()) {
+        <mat-progress-bar mode="indeterminate" aria-label="Loading" />
+      }
+    </div>
+
+    <div class="table-scroll">
+      <table
+        mat-table
+        [dataSource]="current.items"
+        matSort
+        [matSortActive]="query().sort"
+        [matSortDirection]="query().descending ? 'desc' : 'asc'"
+        matSortDisableClear
+        (matSortChange)="sortBy($event)"
+        aria-label="Specializations"
+      >
+        <ng-container matColumnDef="name">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>Specialization</th>
+          <td mat-cell *matCellDef="let row">
+            <a [routerLink]="['/admin/qa', row.id]">{{ row.name }}</a>
+            @if (!row.hasBasicQuiz) {
+              <span class="tag">No Basic quiz yet</span>
+            }
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="field">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>STEM field</th>
+          <td mat-cell *matCellDef="let row">{{ row.fieldName }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="status">
+          <th mat-header-cell *matHeaderCellDef>Status</th>
+          <td mat-cell *matCellDef="let row">
+            <span class="status" [class.inactive]="row.status === 'Hidden'">{{ row.status }}</span>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="questions">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header start="desc">Questions</th>
+          <td mat-cell *matCellDef="let row">{{ row.questionCount }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="videos">
+          <th mat-header-cell *matHeaderCellDef>Videos</th>
+          <td mat-cell *matCellDef="let row">{{ row.videoCount }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="updated">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header start="desc">Last changed</th>
+          <td mat-cell *matCellDef="let row" class="date">
+            {{ row.updatedAtUtc | date: 'dd/MM/yyyy HH:mm' : '+0200' }}
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="actions">
+          <th mat-header-cell *matHeaderCellDef>
+            <span class="cdk-visually-hidden">Actions</span>
+          </th>
+          <td mat-cell *matCellDef="let row" class="actions">
+            <button
+              mat-icon-button
+              type="button"
+              [matMenuTriggerFor]="menu"
+              [disabled]="saving()"
+              [attr.aria-label]="'Actions for ' + row.name"
+            >
+              <mat-icon>more_vert</mat-icon>
+            </button>
+            <mat-menu #menu="matMenu" xPosition="before">
+              <a mat-menu-item [routerLink]="['/admin/qa', row.id]">
+                <mat-icon>edit</mat-icon>
+                <span>Edit</span>
+              </a>
+              @if (row.status === 'Published') {
+                @if (row.hasBasicQuiz) {
+                  <a mat-menu-item [routerLink]="['/specializations', row.slug]">
+                    <mat-icon>open_in_new</mat-icon>
+                    <span>View page</span>
+                  </a>
+                }
+                <button mat-menu-item type="button" (click)="confirmHide(row)">
+                  <mat-icon>visibility_off</mat-icon>
+                  <span>Hide</span>
+                </button>
+              } @else {
+                <button mat-menu-item type="button" (click)="publish(row)">
+                  <mat-icon>visibility</mat-icon>
+                  <span>Publish</span>
+                </button>
+              }
+              <button mat-menu-item type="button" (click)="confirmDelete(row)">
+                <mat-icon>delete</mat-icon>
+                <span>Delete</span>
+              </button>
+            </mat-menu>
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="columns"></tr>
+        <tr mat-row *matRowDef="let row; columns: columns"></tr>
+        <tr *matNoDataRow>
+          <td class="no-data" [attr.colspan]="columns.length">
+            No specializations match your search.
+          </td>
+        </tr>
+      </table>
+    </div>
+
+    <mat-paginator
+      [length]="current.totalCount"
+      [pageIndex]="query().page - 1"
+      [pageSize]="query().pageSize"
+      [pageSizeOptions]="[10, 25, 50, 100]"
+      showFirstLastButtons
+      aria-label="Pages of specializations"
+      (page)="goToPage($event)"
+    />
+  </div>
+} @else {
+  <div class="page-loading"><mat-spinner diameter="40" aria-label="Loading" /></div>
+}

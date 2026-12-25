@@ -8,6 +8,8 @@ export interface SpecializationPage {
   practitionerTitle: string | null;
   practitionerTitlePlural: string | null;
   overview: string | null;
+  /** Digital and physical tools, as short names. */
+  tools: string[];
   /** Technologies and tools: the basic first paragraph. */
   toolsSummary: string | null;
   /** Technologies and tools: the detailed second part. */
