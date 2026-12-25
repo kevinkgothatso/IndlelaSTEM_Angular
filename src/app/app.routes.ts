@@ -96,11 +96,19 @@ export const routes: Routes = [
         title: 'Test | Indlela STEM',
       },
       {
+        // FR-GRD
         path: 'grading',
         canActivate: [authGuard],
-        loadComponent: placeholder,
-        data: { heading: 'Grading', icon: 'grading' },
+        loadComponent: () =>
+          import('./features/grading/grading-page/grading-page').then((m) => m.GradingPage),
         title: 'Grading | Indlela STEM',
+      },
+      {
+        path: 'grading/:attemptId',
+        canActivate: [authGuard],
+        loadComponent: () =>
+          import('./features/grading/attempt-page/attempt-page').then((m) => m.AttemptPage),
+        title: 'Your answers | Indlela STEM',
       },
       {
         // FR-ACC
@@ -159,7 +167,12 @@ export const routes: Routes = [
         data: notFound,
         title: 'Page not found | Indlela STEM',
       },
-      { path: '**', loadComponent: errorPage, data: notFound, title: 'Page not found | Indlela STEM' },
+      {
+        path: '**',
+        loadComponent: errorPage,
+        data: notFound,
+        title: 'Page not found | Indlela STEM',
+      },
     ],
   },
 ];
