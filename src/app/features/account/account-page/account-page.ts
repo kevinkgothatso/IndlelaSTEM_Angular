@@ -12,8 +12,9 @@ import { DeleteAccountDialog } from '../delete-account-dialog/delete-account-dia
 import { MyEnrolments } from '../my-enrolments/my-enrolments';
 import { PasswordForm } from '../password-form/password-form';
 import { ProfileForm } from '../profile-form/profile-form';
+import { TestYourselfSetting } from '../test-yourself-setting/test-yourself-setting';
 
-/** Account page (FR-ACC): profile, password, enrolments, download my data and delete account. */
+/** Account page (FR-ACC): profile, password, enrolments, Test yourself, download my data and delete account. */
 @Component({
   selector: 'app-account-page',
   imports: [
@@ -23,6 +24,7 @@ import { ProfileForm } from '../profile-form/profile-form';
     MyEnrolments,
     PasswordForm,
     ProfileForm,
+    TestYourselfSetting,
   ],
   templateUrl: './account-page.html',
   styleUrl: './account-page.scss',

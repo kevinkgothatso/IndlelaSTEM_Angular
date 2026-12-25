@@ -1,0 +1,37 @@
+<ol class="review" aria-label="Your answers">
+  @for (q of questions(); track q.id) {
+    <li class="text-card">
+      <p class="review-status" [class.wrong]="!q.isCorrect">
+        <mat-icon aria-hidden="true">{{ q.isCorrect ? 'check' : 'close' }}</mat-icon>
+        Question {{ $index + 1 }}: {{ q.isCorrect ? 'Correct' : 'Incorrect' }}
+      </p>
+      @if (q.statement) {
+        <p class="statement">{{ q.statement }}</p>
+      }
+      @if (q.codeSnippet) {
+        <pre class="code" tabindex="0"><code>{{ q.codeSnippet }}</code></pre>
+      }
+      <h3 class="question-text">{{ q.text }}</h3>
+      <ul class="review-options">
+        @for (option of q.options; track option.id) {
+          <li
+            [class.correct]="option.id === q.correctOptionId"
+            [class.wrong]="option.id === q.selectedOptionId && !q.isCorrect"
+          >
+            <span>{{ option.text }}</span>
+            @if (option.id === q.correctOptionId) {
+              <span class="option-tag">{{
+                q.isCorrect ? 'Your answer, correct' : 'Correct answer'
+              }}</span>
+            } @else if (option.id === q.selectedOptionId) {
+              <span class="option-tag">Your answer</span>
+            }
+          </li>
+        }
+      </ul>
+      @if (q.explanation) {
+        <p class="explanation">{{ q.explanation }}</p>
+      }
+    </li>
+  }
+</ol>

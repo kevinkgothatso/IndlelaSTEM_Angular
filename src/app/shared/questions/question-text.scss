@@ -1,0 +1,31 @@
+/* The statement, code snippet and question, the same while answering and in the review. */
+.question-text {
+  margin: 24px 0 12px;
+  max-width: 820px;
+  font: 600 1.1rem/1.5 var(--font-body);
+  color: var(--color-text);
+}
+
+/* FR-QUIZ-19: the explanation that comes before the question. */
+.statement {
+  margin: 24px 0 16px;
+  max-width: 820px;
+  white-space: pre-line;
+  font-size: 1.05rem;
+  line-height: 1.7;
+}
+
+/* FR-QUIZ-14: line breaks and spaces are kept; long lines scroll inside the box. */
+.code {
+  margin: 0 0 16px;
+  padding: 16px;
+  overflow-x: auto;
+  border-left: 4px solid var(--color-secondary-alt);
+  border-radius: var(--radius);
+  background: #f5f6fb;
+  font:
+    0.9rem/1.6 Consolas,
+    'Cascadia Mono',
+    Menlo,
+    monospace;
+}

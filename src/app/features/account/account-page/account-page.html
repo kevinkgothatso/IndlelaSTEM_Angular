@@ -1,5 +1,5 @@
 <h1 class="section-title">Account</h1>
-<p class="page-intro">Your details, password and enrolments in one place.</p>
+<p class="page-intro">Your details, password, enrolments and settings in one place.</p>
 
 @if (profile.isLoading()) {
   <div class="page-loading"><mat-spinner diameter="40" aria-label="Loading" /></div>
@@ -11,11 +11,13 @@
 
   <app-my-enrolments class="text-card" />
 
+  <app-test-yourself-setting class="text-card" />
+
   <section class="text-card" aria-labelledby="data-heading">
     <h2 class="text-heading" id="data-heading">Download my data</h2>
     <p class="muted">
       Get a file with everything we store about you: your details, your enrolments, the pages you
-      viewed and all your quiz attempts. The file is in JSON format.
+      viewed and all your quiz and test attempts. The file is in JSON format.
     </p>
     @if (downloadError()) {
       <p class="dialog-error" role="alert">{{ downloadError() }}</p>
