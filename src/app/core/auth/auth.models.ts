@@ -7,6 +7,8 @@ export interface CurrentUser {
   dateOfBirth: string | null;
   schoolGrade: number | null;
   province: string | null;
+  /** Shows Test yourself in the menu. Off until the user turns it on. */
+  testYourselfEnabled: boolean;
   roles: string[];
 }
 

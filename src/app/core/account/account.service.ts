@@ -24,6 +24,13 @@ export class AccountService {
       .pipe(tap((user) => this.auth.setUser(user)));
   }
 
+  /** Also shows or hides Test yourself in the menu. */
+  setTestYourself(enabled: boolean): Observable<CurrentUser> {
+    return this.http
+      .put<CurrentUser>(`${this.baseUrl}/test-yourself`, { enabled })
+      .pipe(tap((user) => this.auth.setUser(user)));
+  }
+
   changePassword(request: ChangePasswordRequest): Observable<void> {
     return this.http.post<void>(`${this.baseUrl}/password`, request);
   }

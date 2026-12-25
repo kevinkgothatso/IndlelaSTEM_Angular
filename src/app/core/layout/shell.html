@@ -8,13 +8,6 @@
   >
     <img src="images/indlela-stem-logo-B-light.svg" alt="Indlela STEM" class="drawer-logo" width="644" height="290" />
     <mat-nav-list>
-      @for (link of mainLinks; track link.path) {
-        <a mat-list-item [routerLink]="link.path" routerLinkActive="active-item" (click)="drawerOpen.set(false)">
-          <mat-icon matListItemIcon>{{ link.icon }}</mat-icon>
-          <span matListItemTitle>{{ link.label }}</span>
-        </a>
-      }
-      <mat-divider />
       @if (auth.isAuthenticated()) {
         @for (link of userLinks; track link.path) {
           <a mat-list-item [routerLink]="link.path" routerLinkActive="active-item" (click)="drawerOpen.set(false)">
@@ -29,6 +22,12 @@
               <span matListItemTitle>{{ link.label }}</span>
             </a>
           }
+        }
+        @if (auth.user()?.testYourselfEnabled) {
+          <a mat-list-item routerLink="/tests" routerLinkActive="active-item" (click)="drawerOpen.set(false)">
+            <mat-icon matListItemIcon>quiz</mat-icon>
+            <span matListItemTitle>Test yourself</span>
+          </a>
         }
         <a mat-list-item (click)="logout()">
           <mat-icon matListItemIcon>logout</mat-icon>
@@ -55,17 +54,10 @@
         </button>
       }
 
+      <!-- The logo is the link to the home page. -->
       <a routerLink="/home" class="brand" aria-label="Indlela STEM home">
         <img src="images/indlela-stem-logo-B-nav.svg" alt="Indlela STEM" width="644" height="290" />
       </a>
-
-      @if (!isSmall()) {
-        <nav class="main-links" aria-label="Main">
-          @for (link of mainLinks; track link.path) {
-            <a [routerLink]="link.path" routerLinkActive="active">{{ link.label }}</a>
-          }
-        </nav>
-      }
 
       <div class="spacer"></div>
 
@@ -100,6 +92,13 @@
             }
           }
           <mat-divider />
+          <!-- Only when the user turned it on in their account. -->
+          @if (user.testYourselfEnabled) {
+            <a mat-menu-item routerLink="/tests">
+              <mat-icon>quiz</mat-icon>
+              <span>Test yourself</span>
+            </a>
+          }
           <button mat-menu-item type="button" (click)="logout()">
             <mat-icon>logout</mat-icon>
             <span>Logout</span>

@@ -69,13 +69,6 @@ export class Shell {
       .subscribe(() => this.scrollArea().nativeElement.scrollTo({ top: 0 }));
   }
 
-  /** Main links (SRS 5.3). */
-  protected readonly mainLinks: NavLink[] = [
-    { label: 'Home', path: '/home', icon: 'home' },
-    { label: 'Test yourself', path: '/tests', icon: 'quiz' },
-    { label: 'Institutions', path: '/institutions', icon: 'account_balance' },
-  ];
-
   /** Account menu for every logged-in user (FR-AUTH-10). */
   protected readonly userLinks: NavLink[] = [
     { label: 'Grading', path: '/grading', icon: 'grading' },

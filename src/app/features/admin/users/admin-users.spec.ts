@@ -61,6 +61,7 @@ describe('AdminUsers', () => {
       dateOfBirth: null,
       schoolGrade: null,
       province: null,
+      testYourselfEnabled: false,
       roles: ['User', 'Admin'],
     });
     fixture = TestBed.createComponent(AdminUsers);

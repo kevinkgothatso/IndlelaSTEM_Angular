@@ -3,11 +3,11 @@ import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { ActivatedRouteSnapshot, provideRouter, Router, RouterStateSnapshot, UrlTree } from '@angular/router';
 import { of } from 'rxjs';
-import { adminGuard, authGuard, guestGuard, safeReturnUrl } from './auth.guards';
+import { adminGuard, authGuard, guestGuard, safeReturnUrl, testYourselfGuard } from './auth.guards';
 import { AuthService } from './auth.service';
 import { CurrentUser } from './auth.models';
 
-const user = (roles: string[]): CurrentUser => ({
+const user = (roles: string[], testYourselfEnabled = false): CurrentUser => ({
   id: '1',
   email: 'a@b.co.za',
   firstName: 'Thandi',
@@ -15,6 +15,7 @@ const user = (roles: string[]): CurrentUser => ({
   dateOfBirth: '2008-04-05',
   schoolGrade: 11,
   province: 'Gauteng',
+  testYourselfEnabled,
   roles,
 });
 
@@ -53,6 +54,13 @@ describe('auth guards', () => {
   it('lets admins in', () => {
     logIn(['User', 'Admin']);
     expect(run(adminGuard)).toBe(true);
+  });
+
+  it('opens Test yourself only when the user turned it on', () => {
+    auth.setUser(user(['User']));
+    expect(urlOf(run(testYourselfGuard))).toBe('/account');
+    auth.setUser(user(['User'], true));
+    expect(run(testYourselfGuard)).toBe(true);
   });
 
   it('sends logged-in users away from the login page', () => {

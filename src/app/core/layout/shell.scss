@@ -38,31 +38,6 @@
   width: auto;
 }
 
-.main-links {
-  display: flex;
-  gap: 28px;
-
-  a {
-    position: relative;
-    padding: 20px 0;
-    color: var(--color-text);
-    font-weight: 500;
-    text-decoration: none;
-
-    &.active::after,
-    &:hover::after {
-      content: '';
-      position: absolute;
-      left: 0;
-      right: 0;
-      bottom: 12px;
-      height: 3px;
-      border-radius: 2px;
-      background: var(--color-primary);
-    }
-  }
-}
-
 .spacer {
   flex: 1;
 }

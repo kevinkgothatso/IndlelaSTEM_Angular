@@ -15,6 +15,7 @@ const user: CurrentUser = {
   dateOfBirth: '2009-05-01',
   schoolGrade: 10,
   province: 'Gauteng',
+  testYourselfEnabled: false,
   roles: ['User'],
 };
 const enrolment = (slug: string, isAvailable = true): MyEnrolment => ({
@@ -115,6 +116,26 @@ describe('AccountPage', () => {
     request.flush({});
     await settle();
     expect(rows()).toHaveLength(1);
+  });
+
+  it('turns Test yourself on, and puts the switch back when that fails', async () => {
+    const toggle = () =>
+      el().querySelector<HTMLButtonElement>('app-test-yourself-setting [role=switch]')!;
+    const url = '/api/account/test-yourself';
+    expect(toggle().getAttribute('aria-checked')).toBe('false');
+    toggle().click();
+    http.expectOne(url).flush({}, { status: 500, statusText: 'Error' });
+    await settle();
+    expect(toggle().getAttribute('aria-checked')).toBe('false');
+    expect(auth.user()?.testYourselfEnabled).toBe(false);
+
+    toggle().click();
+    const request = http.expectOne({ method: 'PUT', url });
+    expect(request.request.body).toEqual({ enabled: true });
+    request.flush({ ...user, testYourselfEnabled: true });
+    await settle();
+    expect(toggle().getAttribute('aria-checked')).toBe('true');
+    expect(auth.user()?.testYourselfEnabled).toBe(true);
   });
 
   it('deletes the account with the password, then forgets the user (FR-ACC-05)', async () => {

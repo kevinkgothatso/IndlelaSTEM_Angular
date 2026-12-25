@@ -1,5 +1,5 @@
 import { Routes } from '@angular/router';
-import { adminGuard, authGuard, guestGuard } from './core/auth/auth.guards';
+import { adminGuard, authGuard, guestGuard, testYourselfGuard } from './core/auth/auth.guards';
 
 const placeholder = () =>
   import('./shared/placeholder/placeholder-page').then((m) => m.PlaceholderPage);
@@ -83,21 +83,15 @@ export const routes: Routes = [
         title: 'Comprehension quiz | Indlela STEM',
       },
       {
-        path: 'institutions',
-        loadComponent: placeholder,
-        data: { heading: 'Institutions', icon: 'account_balance' },
-        title: 'Institutions | Indlela STEM',
-      },
-      {
-        // FR-TEST
+        // FR-TEST: only when the user turned it on in their account.
         path: 'tests',
-        canActivate: [authGuard],
+        canActivate: [authGuard, testYourselfGuard],
         loadComponent: () => import('./features/tests/test-list/test-list').then((m) => m.TestList),
         title: 'Test yourself | Indlela STEM',
       },
       {
         path: 'tests/:attemptId',
-        canActivate: [authGuard],
+        canActivate: [authGuard, testYourselfGuard],
         loadComponent: () => import('./features/tests/test-page/test-page').then((m) => m.TestPage),
         title: 'Test | Indlela STEM',
       },
