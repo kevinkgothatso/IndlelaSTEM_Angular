@@ -55,6 +55,7 @@ const detail = (questions: QaQuestion[]): QaDetail => ({
   salaryMinAnnual: null,
   salaryMaxAnnual: null,
   salaryUpdatedYear: null,
+  salarySource: null,
   questions,
   videos: [],
 });

@@ -60,3 +60,25 @@ li {
     overflow-wrap: anywhere;
   }
 }
+
+.handle {
+  cursor: grab;
+}
+
+/* The row that is being dragged is outside the list, so it has no number. */
+.cdk-drag-preview {
+  box-shadow: var(--shadow);
+
+  &::before {
+    content: '';
+  }
+}
+
+.cdk-drag-placeholder {
+  opacity: 0.4;
+}
+
+.cdk-drag-animating,
+.cdk-drop-list-dragging li:not(.cdk-drag-placeholder) {
+  transition: transform 200ms ease;
+}

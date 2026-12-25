@@ -1,0 +1,70 @@
+<h2 mat-dialog-title>{{ data.existing ? 'Edit career path' : 'Add career path' }}</h2>
+
+<form [formGroup]="form" (ngSubmit)="save()" novalidate>
+  <mat-dialog-content class="dialog-content">
+    @if (error(); as message) {
+      <p class="dialog-error" role="alert">{{ message }}</p>
+    }
+
+    <mat-form-field appearance="outline">
+      <mat-label>Title</mat-label>
+      <input
+        matInput
+        formControlName="title"
+        maxlength="150"
+        autocomplete="off"
+        placeholder="Software Developer"
+        cdkFocusInitial
+      />
+      <mat-error>{{ ruleMessage(form.controls.title) }}</mat-error>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>STEM field</mat-label>
+      <mat-select formControlName="fieldId">
+        @for (field of data.fields; track field.id) {
+          <mat-option [value]="field.id">{{ field.name }}</mat-option>
+        }
+      </mat-select>
+      <mat-error>{{ ruleMessage(form.controls.fieldId) }}</mat-error>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>What a person in this career does</mat-label>
+      <textarea
+        matInput
+        formControlName="description"
+        rows="4"
+        [maxlength]="descriptionMax"
+      ></textarea>
+      <mat-hint align="end"
+        >{{ form.controls.description.value.length }} / {{ descriptionMax }}</mat-hint
+      >
+      <mat-error>{{ ruleMessage(form.controls.description) }}</mat-error>
+    </mat-form-field>
+
+    <section>
+      <h3>Positions</h3>
+      <p class="hint">
+        From the first to the most senior. Drag a position to move it, or use the up and down arrow
+        keys on its handle.
+      </p>
+      <app-text-list-input
+        formControlName="positions"
+        label="Position"
+        placeholder="Junior developer"
+        [sortable]="true"
+        [max]="positionsMax"
+        [maxLength]="150"
+        [error]="checked() ? ruleMessage(form.controls.positions) : ''"
+      />
+    </section>
+  </mat-dialog-content>
+
+  <mat-dialog-actions align="end">
+    <button mat-button type="button" mat-dialog-close>Cancel</button>
+    <button mat-flat-button type="submit" [disabled]="saving()">
+      {{ saving() ? 'Saving...' : 'Save' }}
+    </button>
+  </mat-dialog-actions>
+</form>

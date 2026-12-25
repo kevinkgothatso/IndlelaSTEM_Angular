@@ -80,6 +80,8 @@ export class Shell {
     { label: 'Stats', path: '/admin/stats', icon: 'insights' },
     { label: 'Q and A', path: '/admin/qa', icon: 'edit_note' },
     { label: 'STEM fields', path: '/admin/reference/fields', icon: 'category' },
+    { label: 'Career paths', path: '/admin/reference/careers', icon: 'work' },
+    { label: 'School subjects', path: '/admin/reference/subjects', icon: 'school' },
     { label: 'Users', path: '/admin/users', icon: 'group' },
   ];
 

@@ -1,13 +1,20 @@
-import { Component } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { TextListInput } from './text-list-input';
 
 @Component({
   imports: [ReactiveFormsModule, TextListInput],
-  template: `<app-text-list-input [formControl]="list" label="Tool" [max]="3" [maxLength]="100" />`,
+  template: `<app-text-list-input
+    [formControl]="list"
+    label="Tool"
+    [max]="3"
+    [maxLength]="100"
+    [sortable]="sortable()"
+  />`,
 })
 class Host {
+  readonly sortable = signal(false);
   readonly list = new FormControl<string[]>([], { nonNullable: true });
 }
 
@@ -69,5 +76,24 @@ describe('TextListInput', () => {
     expect(shown()).toHaveLength(4);
     expect(fixture.componentInstance.list.valid).toBe(true);
     expect(el().textContent).toContain('4 entries. The limit is 3');
+  });
+
+  it('moves an entry with the arrow keys on its handle when the order matters (FR-REF-01)', async () => {
+    fixture.componentInstance.list.setValue(['Intern', 'Senior', 'Junior']);
+    await fixture.whenStable();
+    expect(el().querySelector('.handle')).toBeNull();
+    fixture.componentInstance.sortable.set(true);
+    await fixture.whenStable();
+
+    const press = async (item: string, key: string) => {
+      el()
+        .querySelector(`[aria-label^="Move ${item}."]`)!
+        .dispatchEvent(new KeyboardEvent('keydown', { key }));
+      await fixture.whenStable();
+    };
+    await press('Junior', 'ArrowUp');
+    expect(fixture.componentInstance.list.value).toEqual(['Intern', 'Junior', 'Senior']);
+    await press('Senior', 'ArrowDown'); // already the last
+    expect(shown()).toEqual(['Intern', 'Junior', 'Senior']);
   });
 });

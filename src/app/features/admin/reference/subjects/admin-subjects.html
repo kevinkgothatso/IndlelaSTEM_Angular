@@ -1,0 +1,127 @@
+<div class="header">
+  <div>
+    <h1 class="section-title">School subjects</h1>
+    <p class="page-intro">
+      The senior certificate subjects that you can choose from in Q and A, as required or
+      recommended for a specialization.
+    </p>
+  </div>
+  <button mat-flat-button type="button" (click)="openDialog()">
+    <mat-icon>add</mat-icon>
+    Add subject
+  </button>
+</div>
+
+<div class="filters" role="search" aria-label="School subjects">
+  <mat-form-field appearance="outline" class="search" subscriptSizing="dynamic">
+    <mat-label>Search by name</mat-label>
+    <mat-icon matPrefix>search</mat-icon>
+    <input matInput [formControl]="search" maxlength="150" autocomplete="off" />
+    @if (search.value) {
+      <button
+        matSuffix
+        mat-icon-button
+        type="button"
+        aria-label="Clear search"
+        (click)="search.setValue('')"
+      >
+        <mat-icon>close</mat-icon>
+      </button>
+    }
+  </mat-form-field>
+</div>
+
+@if (loadError()) {
+  <p class="state-message">
+    We could not load the school subjects.
+    <button mat-button type="button" (click)="load()">Try again</button>
+  </p>
+} @else if (page(); as current) {
+  <div class="table-card">
+    <div class="progress">
+      @if (loading()) {
+        <mat-progress-bar mode="indeterminate" aria-label="Loading" />
+      }
+    </div>
+
+    <div class="table-scroll">
+      <table
+        mat-table
+        [dataSource]="current.items"
+        matSort
+        [matSortActive]="query().sort"
+        [matSortDirection]="query().descending ? 'desc' : 'asc'"
+        matSortDisableClear
+        (matSortChange)="sortBy($event)"
+        aria-label="School subjects"
+      >
+        <ng-container matColumnDef="name">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>Subject</th>
+          <td mat-cell *matCellDef="let row" class="name">{{ row.name }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="specializations">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header start="desc">Used by</th>
+          <td mat-cell *matCellDef="let row">
+            {{ row.specializationCount }}
+            {{ row.specializationCount === 1 ? 'specialization' : 'specializations' }}
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="updated">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header start="desc">Last changed</th>
+          <td mat-cell *matCellDef="let row" class="date">
+            {{ row.updatedAtUtc | date: 'dd/MM/yyyy HH:mm' : '+0200' }}
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="actions">
+          <th mat-header-cell *matHeaderCellDef>
+            <span class="cdk-visually-hidden">Actions</span>
+          </th>
+          <td mat-cell *matCellDef="let row" class="actions">
+            <button
+              mat-icon-button
+              type="button"
+              [disabled]="busy()"
+              [attr.aria-label]="'Edit ' + row.name"
+              matTooltip="Edit"
+              (click)="openDialog(row)"
+            >
+              <mat-icon>edit</mat-icon>
+            </button>
+            <button
+              mat-icon-button
+              type="button"
+              class="delete"
+              [disabled]="busy()"
+              [attr.aria-label]="'Delete ' + row.name"
+              matTooltip="Delete"
+              (click)="remove(row)"
+            >
+              <mat-icon>delete</mat-icon>
+            </button>
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="columns"></tr>
+        <tr mat-row *matRowDef="let row; columns: columns"></tr>
+        <tr *matNoDataRow>
+          <td class="no-data" [attr.colspan]="columns.length">No school subjects found.</td>
+        </tr>
+      </table>
+    </div>
+
+    <mat-paginator
+      [length]="current.totalCount"
+      [pageIndex]="query().page - 1"
+      [pageSize]="query().pageSize"
+      [pageSizeOptions]="[10, 25, 50, 100]"
+      showFirstLastButtons
+      aria-label="Pages of school subjects"
+      (page)="goToPage($event)"
+    />
+  </div>
+} @else {
+  <div class="page-loading"><mat-spinner diameter="40" aria-label="Loading" /></div>
+}
