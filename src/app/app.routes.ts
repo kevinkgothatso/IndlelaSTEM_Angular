@@ -123,9 +123,10 @@ export const routes: Routes = [
         canActivate: [adminGuard],
         children: [
           {
+            // FR-STAT
             path: 'stats',
-            loadComponent: placeholder,
-            data: { heading: 'Stats', icon: 'insights' },
+            loadComponent: () =>
+              import('./features/admin/stats/admin-stats').then((m) => m.AdminStats),
             title: 'Stats | Indlela STEM',
           },
           {
