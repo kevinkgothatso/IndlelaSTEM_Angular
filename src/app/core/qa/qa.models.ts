@@ -104,6 +104,8 @@ export interface SaveSpecialization {
   salaryMinAnnual: number | null;
   salaryMaxAnnual: number | null;
   salaryUpdatedYear: number | null;
+  /** Where the salaries come from (FR-REF-04). Not shown to users. */
+  salarySource: string | null;
   questions: QaQuestion[];
   videos: QaVideo[];
   /** Only when editing: catches changes by someone else in the meantime. */

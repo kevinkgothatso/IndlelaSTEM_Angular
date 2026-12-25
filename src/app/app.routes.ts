@@ -165,6 +165,23 @@ export const routes: Routes = [
             title: 'STEM fields | Indlela STEM',
           },
           {
+            // FR-REF
+            path: 'reference/careers',
+            loadComponent: () =>
+              import('./features/admin/reference/careers/admin-careers').then(
+                (m) => m.AdminCareers,
+              ),
+            title: 'Career paths | Indlela STEM',
+          },
+          {
+            path: 'reference/subjects',
+            loadComponent: () =>
+              import('./features/admin/reference/subjects/admin-subjects').then(
+                (m) => m.AdminSubjects,
+              ),
+            title: 'School subjects | Indlela STEM',
+          },
+          {
             // FR-USR
             path: 'users',
             loadComponent: () =>

@@ -223,6 +223,12 @@
               <mat-error>{{ message('salaryUpdatedYear') }}</mat-error>
             </mat-form-field>
           </div>
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-label>Source of the salaries</mat-label>
+            <input matInput formControlName="salarySource" maxlength="200" autocomplete="off" />
+            <mat-hint>For example a website or a salary survey. Only admins see this.</mat-hint>
+            <mat-error>{{ message('salarySource') }}</mat-error>
+          </mat-form-field>
           @if (form.getError('salary'); as problem) {
             <p class="field-error">{{ problem }}</p>
           } @else if (salaryPreview()) {

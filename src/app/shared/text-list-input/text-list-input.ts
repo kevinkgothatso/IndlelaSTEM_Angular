@@ -1,4 +1,11 @@
 import {
+  CdkDrag,
+  CdkDragDrop,
+  CdkDragHandle,
+  CdkDropList,
+  moveItemInArray,
+} from '@angular/cdk/drag-drop';
+import {
   ChangeDetectionStrategy,
   Component,
   computed,
@@ -25,7 +32,15 @@ import { MatInputModule } from '@angular/material/input';
  */
 @Component({
   selector: 'app-text-list-input',
-  imports: [MatButtonModule, MatFormFieldModule, MatIconModule, MatInputModule],
+  imports: [
+    CdkDrag,
+    CdkDragHandle,
+    CdkDropList,
+    MatButtonModule,
+    MatFormFieldModule,
+    MatIconModule,
+    MatInputModule,
+  ],
   template: `
     <div class="entry">
       <mat-form-field appearance="outline" subscriptSizing="dynamic">
@@ -58,9 +73,28 @@ import { MatInputModule } from '@angular/material/input';
     <p class="message" role="alert">{{ problem() || error() }}</p>
 
     @if (items().length > 0) {
-      <ol [attr.aria-label]="label()">
+      <ol
+        cdkDropList
+        [cdkDropListDisabled]="!sortable() || disabled()"
+        [attr.aria-label]="label()"
+        (cdkDropListDropped)="drop($event)"
+      >
         @for (item of items(); track item) {
-          <li>
+          <li cdkDrag cdkDragLockAxis="y">
+            @if (sortable()) {
+              <button
+                mat-icon-button
+                type="button"
+                class="handle"
+                cdkDragHandle
+                [disabled]="disabled()"
+                [attr.aria-label]="'Move ' + item + '. Drag, or use the up and down arrow keys.'"
+                (keydown.arrowUp)="step($index, -1, $event)"
+                (keydown.arrowDown)="step($index, 1, $event)"
+              >
+                <mat-icon>drag_indicator</mat-icon>
+              </button>
+            }
             <span>{{ item }}</span>
             <button
               mat-icon-button
@@ -90,6 +124,8 @@ export class TextListInput implements ControlValueAccessor, Validator {
   readonly max = input.required<number>();
   /** The most characters in one entry. */
   readonly maxLength = input.required<number>();
+  /** The order matters, so entries can be moved by dragging or with the arrow keys on their handle. */
+  readonly sortable = input(false);
   /** An error to show below the box, for example when the list is still empty. */
   readonly error = input('');
 
@@ -140,6 +176,27 @@ export class TextListInput implements ControlValueAccessor, Validator {
 
   protected remove(entry: string): void {
     this.change(this.items().filter((item) => item !== entry));
+  }
+
+  protected drop({ previousIndex, currentIndex }: CdkDragDrop<unknown>): void {
+    this.move(previousIndex, currentIndex);
+  }
+
+  protected step(index: number, by: number, event: Event): void {
+    event.preventDefault();
+    const handle = event.currentTarget as HTMLElement;
+    this.move(index, index + by);
+    // Moving the row in the page takes the focus away.
+    setTimeout(() => handle.focus());
+  }
+
+  private move(from: number, to: number): void {
+    if (from === to || to < 0 || to >= this.items().length) {
+      return;
+    }
+    const items = [...this.items()];
+    moveItemInArray(items, from, to);
+    this.change(items);
   }
 
   private change(items: string[]): void {

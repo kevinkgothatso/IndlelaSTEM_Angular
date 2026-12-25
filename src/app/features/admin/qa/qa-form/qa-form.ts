@@ -137,6 +137,7 @@ export class QaForm implements CanLeave {
       salaryMinAnnual: [null as number | null, wholeNumber(0, 2_147_483_647)],
       salaryMaxAnnual: [null as number | null, wholeNumber(0, 2_147_483_647)],
       salaryUpdatedYear: [null as number | null, wholeNumber(2000, 2100)],
+      salarySource: ['', textRule('a source', { max: 200, required: false })],
     },
     { validators: [subjectsRule, salaryRule] },
   );
@@ -258,6 +259,7 @@ export class QaForm implements CanLeave {
       salaryMinAnnual: spec.salaryMinAnnual,
       salaryMaxAnnual: spec.salaryMaxAnnual,
       salaryUpdatedYear: spec.salaryUpdatedYear,
+      salarySource: spec.salarySource ?? '',
     });
     this.questions.set(spec.questions);
     this.videos.set(spec.videos);
@@ -506,6 +508,7 @@ export class QaForm implements CanLeave {
       salaryMinAnnual: value.salaryMinAnnual,
       salaryMaxAnnual: value.salaryMaxAnnual,
       salaryUpdatedYear: value.salaryUpdatedYear,
+      salarySource: textOrNull(value.salarySource),
       questions: this.questions(),
       videos: this.videos(),
     };
@@ -564,9 +567,16 @@ function subjectsRule(form: AbstractControl): ValidationErrors | null {
 
 /** BR-14, and a range needs both ends. */
 function salaryRule(form: AbstractControl): ValidationErrors | null {
-  const { salaryMinAnnual: min, salaryMaxAnnual: max, salaryUpdatedYear: year } = form.value;
+  const {
+    salaryMinAnnual: min,
+    salaryMaxAnnual: max,
+    salaryUpdatedYear: year,
+    salarySource: source,
+  } = form.value;
   if (min === null && max === null) {
-    return year === null ? null : { salary: 'Enter the salaries too, or clear the year.' };
+    return year === null && !source?.trim()
+      ? null
+      : { salary: 'Enter the salaries too, or clear the year and the source.' };
   }
   if (min === null || max === null) {
     return { salary: 'Enter both the lowest and the highest salary.' };

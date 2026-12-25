@@ -1,0 +1,143 @@
+<div class="header">
+  <div>
+    <h1 class="section-title">Career paths</h1>
+    <p class="page-intro">
+      The careers in each STEM field, with what a person does and the positions from the first to
+      the most senior. Every specialization in the field shows them on its Information tab.
+    </p>
+  </div>
+  <button mat-flat-button type="button" (click)="openDialog()">
+    <mat-icon>add</mat-icon>
+    Add career path
+  </button>
+</div>
+
+<div class="filters" role="search" aria-label="Career paths">
+  <mat-form-field appearance="outline" class="search" subscriptSizing="dynamic">
+    <mat-label>Search by title</mat-label>
+    <mat-icon matPrefix>search</mat-icon>
+    <input matInput [formControl]="search" maxlength="150" autocomplete="off" />
+    @if (search.value) {
+      <button
+        matSuffix
+        mat-icon-button
+        type="button"
+        aria-label="Clear search"
+        (click)="search.setValue('')"
+      >
+        <mat-icon>close</mat-icon>
+      </button>
+    }
+  </mat-form-field>
+
+  <mat-form-field appearance="outline" subscriptSizing="dynamic">
+    <mat-label>STEM field</mat-label>
+    <mat-select
+      [value]="query().fieldId ?? null"
+      (valueChange)="change({ fieldId: $event, page: 1 })"
+      placeholder="All"
+    >
+      <mat-option [value]="null">All</mat-option>
+      @for (field of fields(); track field.id) {
+        <mat-option [value]="field.id">{{ field.name }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+</div>
+
+@if (loadError()) {
+  <p class="state-message">
+    We could not load the career paths.
+    <button mat-button type="button" (click)="load()">Try again</button>
+  </p>
+} @else if (page(); as current) {
+  <div class="table-card">
+    <div class="progress">
+      @if (loading()) {
+        <mat-progress-bar mode="indeterminate" aria-label="Loading" />
+      }
+    </div>
+
+    <div class="table-scroll">
+      <table
+        mat-table
+        [dataSource]="current.items"
+        matSort
+        [matSortActive]="query().sort"
+        [matSortDirection]="query().descending ? 'desc' : 'asc'"
+        matSortDisableClear
+        (matSortChange)="sortBy($event)"
+        aria-label="Career paths"
+      >
+        <ng-container matColumnDef="title">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>Career path</th>
+          <td mat-cell *matCellDef="let row" class="name">{{ row.title }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="field">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>STEM field</th>
+          <td mat-cell *matCellDef="let row">{{ row.fieldName }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="positions">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header start="desc">Positions</th>
+          <td mat-cell *matCellDef="let row">{{ row.positionCount }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="updated">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header start="desc">Last changed</th>
+          <td mat-cell *matCellDef="let row" class="date">
+            {{ row.updatedAtUtc | date: 'dd/MM/yyyy HH:mm' : '+0200' }}
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="actions">
+          <th mat-header-cell *matHeaderCellDef>
+            <span class="cdk-visually-hidden">Actions</span>
+          </th>
+          <td mat-cell *matCellDef="let row" class="actions">
+            <button
+              mat-icon-button
+              type="button"
+              [disabled]="busy()"
+              [attr.aria-label]="'Edit ' + row.title"
+              matTooltip="Edit"
+              (click)="openDialog(row)"
+            >
+              <mat-icon>edit</mat-icon>
+            </button>
+            <button
+              mat-icon-button
+              type="button"
+              class="delete"
+              [disabled]="busy()"
+              [attr.aria-label]="'Delete ' + row.title"
+              matTooltip="Delete"
+              (click)="remove(row)"
+            >
+              <mat-icon>delete</mat-icon>
+            </button>
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="columns"></tr>
+        <tr mat-row *matRowDef="let row; columns: columns"></tr>
+        <tr *matNoDataRow>
+          <td class="no-data" [attr.colspan]="columns.length">No career paths found.</td>
+        </tr>
+      </table>
+    </div>
+
+    <mat-paginator
+      [length]="current.totalCount"
+      [pageIndex]="query().page - 1"
+      [pageSize]="query().pageSize"
+      [pageSizeOptions]="[10, 25, 50, 100]"
+      showFirstLastButtons
+      aria-label="Pages of career paths"
+      (page)="goToPage($event)"
+    />
+  </div>
+} @else {
+  <div class="page-loading"><mat-spinner diameter="40" aria-label="Loading" /></div>
+}
