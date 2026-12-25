@@ -1,0 +1,109 @@
+<h1 class="section-title">Grading</h1>
+<p class="page-intro">
+  Your results for every specialization you have written a quiz or test on. The pass mark is 50%.
+</p>
+
+@if (grades.isLoading()) {
+  <div class="page-loading"><mat-spinner diameter="40" aria-label="Loading" /></div>
+} @else if (grades.hasValue()) {
+  @if (grades.value().length === 0) {
+    <p class="state-message">
+      You have not written a quiz or test yet.
+      <a routerLink="/home">Explore the STEM fields</a>
+    </p>
+  } @else {
+    <!-- FR-GRD-04 -->
+    <div class="filters">
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label>STEM field</mat-label>
+        <mat-select
+          [value]="currentField()"
+          (valueChange)="setQuery({ field: $event })"
+          placeholder="All"
+        >
+          <mat-option [value]="null">All</mat-option>
+          @for (option of fields(); track option.slug) {
+            <mat-option [value]="option.slug">{{ option.name }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label>Sort by</mat-label>
+        <mat-select [value]="currentSort()" (valueChange)="setQuery({ sort: $event })">
+          <mat-option value="latest">Latest attempt</mat-option>
+          <mat-option value="best">Best score</mat-option>
+          <mat-option value="name">Specialization</mat-option>
+        </mat-select>
+      </mat-form-field>
+    </div>
+
+    <mat-accordion multi>
+      @for (item of visible(); track item.slug) {
+        <mat-expansion-panel [expanded]="item.slug === openSlug()">
+          <mat-expansion-panel-header collapsedHeight="auto" expandedHeight="auto">
+            <mat-panel-title>
+              <span class="field">{{ item.fieldName }}</span>
+              <span class="name">{{ item.name }}</span>
+              <span class="counts">
+                {{ item.quizAttemptCount }}
+                {{ item.quizAttemptCount === 1 ? 'quiz attempt' : 'quiz attempts' }},
+                {{ item.testAttemptCount }} {{ item.testAttemptCount === 1 ? 'test' : 'tests' }}
+              </span>
+            </mat-panel-title>
+          </mat-expansion-panel-header>
+
+          <!-- One row per attempt, newest first (FR-GRD-02 and 03). The button is in the first column,
+               so it is in view before the table is scrolled sideways. -->
+          <div class="table-scroll">
+            <table [attr.aria-label]="'Results for ' + item.name">
+              <thead>
+                <tr>
+                  <th scope="col"><span class="cdk-visually-hidden">View answers</span></th>
+                  <th scope="col">Quiz or test</th>
+                  <th scope="col">Date</th>
+                  <th scope="col">Score</th>
+                  <th scope="col">Result</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (attempt of item.attempts; track attempt.attemptId) {
+                  @let written = attempt.submittedAtUtc | date: 'dd/MM/yyyy HH:mm' : '+0200';
+                  <tr>
+                    <td>
+                      <a
+                        mat-stroked-button
+                        [routerLink]="['/grading', attempt.attemptId]"
+                        [queryParams]="{ open: item.slug }"
+                        queryParamsHandling="merge"
+                        [attr.aria-label]="
+                          'View answers: ' + attemptLabel(attempt) + ', ' + written
+                        "
+                      >
+                        View answers
+                      </a>
+                    </td>
+                    <th scope="row">{{ attemptLabel(attempt) }}</th>
+                    <td>{{ written }}</td>
+                    <td>
+                      {{ attempt.scorePercent }}%
+                      @if (attempt.isBest) {
+                        <span class="best">Best</span>
+                      }
+                    </td>
+                    <td><app-pass-badge [passed]="attempt.passed" /></td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </mat-expansion-panel>
+      }
+    </mat-accordion>
+  }
+} @else {
+  <p class="state-message">
+    We could not load your grades.
+    <button mat-button type="button" (click)="grades.reload()">Try again</button>
+  </p>
+}
