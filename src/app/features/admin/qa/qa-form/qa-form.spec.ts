@@ -16,6 +16,7 @@ const options: QaOptions = {
   maxTools: 15,
   maxCompanies: 30,
   maxVideos: 20,
+  maxVideoBytes: 500 * 1024 * 1024,
 };
 const question = (id: number, quizType: QuizTypeName, topic: string | null = null): QaQuestion => ({
   id,

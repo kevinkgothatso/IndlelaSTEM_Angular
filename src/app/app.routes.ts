@@ -83,6 +83,16 @@ export const routes: Routes = [
         title: 'Comprehension quiz | Indlela STEM',
       },
       {
+        // FR-VID: the same page, opened on the Videos tab.
+        path: 'specializations/:slug/videos',
+        loadComponent: () =>
+          import('./features/specializations/specialization-page/specialization-page').then(
+            (m) => m.SpecializationPageComponent,
+          ),
+        data: { tab: 'videos' },
+        title: 'Videos | Indlela STEM',
+      },
+      {
         // FR-TEST: only when the user turned it on in their account.
         path: 'tests',
         canActivate: [authGuard, testYourselfGuard],

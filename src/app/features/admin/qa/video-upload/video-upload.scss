@@ -1,0 +1,27 @@
+.line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+}
+
+.name {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.done {
+  flex-shrink: 0;
+  color: var(--color-primary);
+}
+
+.hint {
+  margin: 4px 0 0;
+  font-size: 0.85rem;
+  color: var(--color-text-muted);
+}
+
+.dialog-error {
+  margin: 8px 0 0;
+}

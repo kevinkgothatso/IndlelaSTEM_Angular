@@ -43,12 +43,13 @@ import { QaService } from '../../../../core/qa/qa.service';
 import { readApiError } from '../../../../shared/api-errors';
 import { ConfirmDialog, ConfirmDialogData } from '../../../../shared/confirm-dialog/confirm-dialog';
 import { CanLeave } from '../../../../shared/leave-guard';
+import { fileSize } from '../../../../shared/file-size';
 import { shortRand } from '../../../../shared/rand';
 import { TextListInput } from '../../../../shared/text-list-input/text-list-input';
 import { ruleMessage, textOrNull, textRule } from '../../../../shared/text-rule';
 import { ItemList, ListItem } from '../item-list/item-list';
 import { QuestionDialog, QuestionDialogData } from '../question-dialog/question-dialog';
-import { VideoDialog } from '../video-dialog/video-dialog';
+import { VideoDialog, VideoDialogData } from '../video-dialog/video-dialog';
 
 const QUIZ_TYPES: { value: QuizTypeName; label: string; description: string }[] = [
   {
@@ -200,7 +201,13 @@ export class QaForm implements CanLeave {
   protected readonly videoItems = computed(() =>
     this.videos().map((v): ListItem => ({
       title: v.title,
-      detail: [v.speakerName, v.speakerJobTitle, v.url].filter((text) => text).join(', '),
+      detail: [
+        v.speakerName,
+        v.speakerJobTitle,
+        v.url ?? `uploaded file (${fileSize(v.sizeBytes ?? 0)})`,
+      ]
+        .filter((text) => text)
+        .join(', '),
     })),
   );
 
@@ -389,9 +396,13 @@ export class QaForm implements CanLeave {
   // ---------- Videos ----------
 
   protected openVideo(index: number | null): void {
+    const data: VideoDialogData = {
+      video: index === null ? null : this.videos()[index],
+      maxVideoBytes: this.options()!.maxVideoBytes,
+    };
     this.dialog
-      .open<VideoDialog, QaVideo | null, QaVideo>(VideoDialog, {
-        data: index === null ? null : this.videos()[index],
+      .open<VideoDialog, VideoDialogData, QaVideo>(VideoDialog, {
+        data,
         width: '600px',
         maxWidth: '95vw',
         disableClose: true,

@@ -1,4 +1,4 @@
-import { HttpClient, HttpParams } from '@angular/common/http';
+import { HttpClient, HttpEvent, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
@@ -36,6 +36,16 @@ export class QaService {
 
   update(id: string, request: SaveSpecialization): Observable<QaDetail> {
     return this.http.put<QaDetail>(`${this.baseUrl}/${id}`, request);
+  }
+
+  /** Sends the file as the request body, and reports the progress (FR-QA-20). */
+  uploadVideo(file: File, contentType: string): Observable<HttpEvent<{ id: string }>> {
+    return this.http.post<{ id: string }>(`${environment.apiUrl}/admin/uploads/videos`, file, {
+      params: { fileName: file.name },
+      headers: { 'Content-Type': contentType },
+      reportUploadProgress: true,
+      observe: 'events',
+    });
   }
 
   publish(id: string): Observable<void> {

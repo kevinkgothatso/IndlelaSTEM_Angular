@@ -48,6 +48,7 @@ export interface QaOptions {
   maxTools: number;
   maxCompanies: number;
   maxVideos: number;
+  maxVideoBytes: number;
 }
 
 export type QuizTypeName = 'basic' | 'advanced' | 'specific';
@@ -73,7 +74,12 @@ export interface QaOption {
 export interface QaVideo {
   /** null for a video that is not saved yet. */
   id: number | null;
-  url: string;
+  /** YouTube or Vimeo; null for an uploaded file. */
+  url: string | null;
+  /** A file that was uploaded in this form and is not saved yet (FR-QA-20). */
+  uploadId?: string;
+  /** Of the uploaded file. */
+  sizeBytes: number | null;
   title: string;
   speakerName: string | null;
   speakerJobTitle: string | null;

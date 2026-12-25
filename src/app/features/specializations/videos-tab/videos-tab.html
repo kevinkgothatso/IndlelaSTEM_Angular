@@ -1,0 +1,81 @@
+@if (videos.hasValue()) {
+  @if (cards().length === 0) {
+    <p class="state-message">No videos yet</p>
+  } @else {
+    <ul class="video-grid" aria-label="Videos">
+      @for (video of cards(); track video.id) {
+        <li class="video">
+          <div class="player">
+            @if (!video.externalUrl) {
+              <video
+                controls
+                playsinline
+                preload="none"
+                [src]="video.streamUrl"
+                [attr.aria-label]="video.title"
+                (play)="onFilePlay($event)"
+                (error)="onFileError(video.id)"
+              ></video>
+            } @else if (video.embedUrl && openLink() === video.id) {
+              <iframe
+                [src]="video.embedUrl"
+                [title]="video.title"
+                allow="autoplay; encrypted-media; fullscreen; picture-in-picture"
+                referrerpolicy="strict-origin-when-cross-origin"
+                allowfullscreen
+              ></iframe>
+            } @else if (video.embedUrl) {
+              <button
+                type="button"
+                class="cover"
+                [attr.aria-label]="'Play ' + video.title"
+                (click)="playLink(video.id)"
+              >
+                <mat-icon aria-hidden="true">play_circle</mat-icon>
+                {{ video.site }}
+              </button>
+            } @else {
+              <!-- A channel or playlist has no player here. -->
+              <a class="cover" [href]="video.externalUrl" target="_blank" rel="noopener">
+                <mat-icon aria-hidden="true">open_in_new</mat-icon>
+                Watch on {{ video.site }}
+              </a>
+            }
+          </div>
+          <div class="details">
+            <h2>{{ video.title }}</h2>
+            @if (video.speaker || video.embedUrl) {
+              <p class="speaker">
+                {{ video.speaker }}
+                @if (video.embedUrl) {
+                  <a
+                    class="open"
+                    [href]="video.externalUrl"
+                    target="_blank"
+                    rel="noopener"
+                    [title]="'Open on ' + video.site"
+                    [attr.aria-label]="'Open ' + video.title + ' on ' + video.site"
+                  >
+                    <mat-icon aria-hidden="true">open_in_new</mat-icon>
+                  </a>
+                }
+              </p>
+            }
+            @if (video.description) {
+              <p class="description">{{ video.description }}</p>
+            }
+            @if (failed().has(video.id)) {
+              <p class="dialog-error" role="alert">
+                This video could not be played. Refresh the page and try again.
+              </p>
+            }
+          </div>
+        </li>
+      }
+    </ul>
+  }
+} @else if (videos.error()) {
+  <p class="state-message">We could not load the videos. Please refresh the page.</p>
+} @else {
+  <mat-spinner diameter="40" aria-label="Loading" />
+}

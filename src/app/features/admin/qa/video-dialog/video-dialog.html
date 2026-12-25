@@ -2,19 +2,41 @@
 
 <form [formGroup]="form" (ngSubmit)="save()" novalidate>
   <mat-dialog-content class="dialog-content">
-    <mat-form-field appearance="outline">
-      <mat-label>YouTube or Vimeo link</mat-label>
-      <input
-        matInput
-        type="url"
-        formControlName="url"
-        maxlength="400"
-        placeholder="https://"
-        autocomplete="off"
-        cdkFocusInitial
-      />
-      <mat-error>{{ message(form.controls.url) }}</mat-error>
-    </mat-form-field>
+    <mat-button-toggle-group
+      class="source"
+      aria-label="Where the video comes from"
+      hideSingleSelectionIndicator
+      [value]="source()"
+      [disabled]="uploading()"
+      (change)="choose($event.value)"
+    >
+      <mat-button-toggle value="link">YouTube or Vimeo link</mat-button-toggle>
+      <mat-button-toggle value="file">Upload a file</mat-button-toggle>
+    </mat-button-toggle-group>
+
+    <!-- Hidden, not removed, so that a file stays chosen after a look at the other choice. -->
+    <app-video-upload
+      [hidden]="source() !== 'file'"
+      [maxBytes]="maxVideoBytes"
+      [current]="currentFile"
+      [(uploading)]="uploading"
+      [(error)]="fileError"
+      (uploaded)="onUploaded($event)"
+    />
+    @if (source() === 'link') {
+      <mat-form-field appearance="outline">
+        <mat-label>YouTube or Vimeo link</mat-label>
+        <input
+          matInput
+          type="url"
+          formControlName="url"
+          maxlength="400"
+          placeholder="https://"
+          autocomplete="off"
+        />
+        <mat-error>{{ message(form.controls.url) }}</mat-error>
+      </mat-form-field>
+    }
 
     <mat-form-field appearance="outline">
       <mat-label>Title</mat-label>
@@ -44,6 +66,8 @@
 
   <mat-dialog-actions align="end">
     <button mat-button type="button" mat-dialog-close>Cancel</button>
-    <button mat-flat-button type="submit">{{ video ? 'Update video' : 'Add video' }}</button>
+    <button mat-flat-button type="submit" [disabled]="uploading()">
+      {{ uploading() ? 'Uploading...' : video ? 'Update video' : 'Add video' }}
+    </button>
   </mat-dialog-actions>
 </form>
