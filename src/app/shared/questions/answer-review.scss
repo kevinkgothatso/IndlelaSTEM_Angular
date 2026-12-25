@@ -1,0 +1,63 @@
+.review {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  .question-text {
+    margin-top: 8px;
+  }
+}
+
+.review-status {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-weight: 600;
+  color: var(--color-primary);
+
+  &.wrong {
+    color: var(--color-tertiary);
+  }
+}
+
+.review-options {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 14px;
+    border: 1px solid #e3e5ee;
+    border-radius: var(--radius);
+
+    &.correct {
+      border-color: var(--color-primary);
+      background: color-mix(in srgb, var(--color-secondary-alt) 25%, white);
+    }
+
+    &.wrong {
+      border-color: var(--color-tertiary);
+      background: #fdeeee;
+    }
+  }
+}
+
+.option-tag {
+  flex-shrink: 0;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.explanation {
+  margin: 16px 0 0;
+  max-width: 820px;
+  line-height: 1.6;
+  color: var(--color-text-muted);
+}

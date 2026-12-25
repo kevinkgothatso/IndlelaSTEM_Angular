@@ -1,0 +1,62 @@
+:host {
+  display: block;
+}
+
+[data-focus]:focus {
+  outline: none;
+}
+
+.muted {
+  margin: 0 0 16px;
+  color: var(--color-text-muted);
+}
+
+.deadline {
+  margin: 16px 0 0;
+  font-size: 0.9rem;
+}
+
+.test-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 8px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+
+  .text-heading {
+    margin: 0;
+  }
+}
+
+.save-state {
+  font-size: 0.9rem;
+  color: var(--color-text-muted);
+}
+
+.save-error {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 16px;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 24px 0 16px;
+}
+
+.result {
+  border-top: 4px solid var(--color-primary);
+
+  &.failed {
+    border-top-color: var(--color-tertiary);
+  }
+
+  .actions {
+    margin-bottom: 0;
+  }
+}

@@ -1,0 +1,134 @@
+@if (test.hasValue()) {
+  @let current = test.value();
+  <header class="title-row">
+    <h1 class="section-title">{{ current.specializationName }} test</h1>
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a routerLink="/tests">Test yourself</a>
+      <span class="separator" aria-hidden="true">&rsaquo;</span>
+      <span aria-current="page">{{ current.specializationName }}</span>
+    </nav>
+  </header>
+
+  @if (errorMessage()) {
+    <p class="dialog-error" role="alert">{{ errorMessage() }}</p>
+  }
+
+  @if (current.result; as result) {
+    <!-- FR-TEST-06 -->
+    <section class="text-card result" [class.failed]="!result.passed">
+      <h2 class="text-heading" tabindex="-1" data-focus>Your result</h2>
+      <app-score-summary [result]="result" />
+      <div class="actions">
+        <button
+          mat-flat-button
+          type="button"
+          [disabled]="busy()"
+          (click)="startAgain(current.specializationSlug)"
+        >
+          Write another test
+        </button>
+        <a mat-button routerLink="/tests">Back to tests</a>
+      </div>
+    </section>
+    <app-answer-review [questions]="result.questions" />
+  } @else if (current.status === 'abandoned') {
+    <!-- FR-TEST-07 -->
+    <section class="text-card">
+      <h2 class="text-heading" tabindex="-1" data-focus>This test has ended</h2>
+      <p class="muted">
+        It was not submitted within 24 hours, so it was not graded. You can start a new one whenever
+        you are ready.
+      </p>
+      <div class="actions">
+        <button
+          mat-flat-button
+          type="button"
+          [disabled]="busy()"
+          (click)="startAgain(current.specializationSlug)"
+        >
+          Start a new test
+        </button>
+        <a mat-button routerLink="/tests">Back to tests</a>
+      </div>
+    </section>
+  } @else if (question(); as q) {
+    <section class="text-card">
+      <div class="test-head">
+        <h2 class="text-heading" tabindex="-1" data-focus>
+          Question {{ index() + 1 }} of {{ total() }}, {{ answers().size }} answered
+        </h2>
+        <span class="save-state" role="status">
+          @if (saveFailed()) {
+            Not saved
+          } @else if (answers().size > 0) {
+            {{ allSaved() ? 'All answers saved' : 'Saving...' }}
+          }
+        </span>
+      </div>
+      <mat-progress-bar
+        mode="determinate"
+        aria-label="Questions answered"
+        [value]="(answers().size / total()) * 100"
+      />
+      @if (saveFailed()) {
+        <div class="dialog-error save-error" role="alert">
+          We could not save your last answer. Check your connection.
+          <button mat-stroked-button type="button" (click)="saveNext()">Try again</button>
+        </div>
+      }
+
+      <app-question-form
+        [question]="q"
+        [selected]="answers().get(q.id) ?? null"
+        [disabled]="busy()"
+        (choose)="choose(q.id, $event)"
+      />
+
+      <div class="actions">
+        <button
+          mat-stroked-button
+          type="button"
+          [disabled]="index() === 0"
+          (click)="goTo(index() - 1)"
+        >
+          Previous
+        </button>
+        @if (!isLast()) {
+          <button mat-flat-button type="button" (click)="goTo(index() + 1)">Next</button>
+        }
+        @if (isLast() || unanswered() === 0) {
+          <button
+            mat-flat-button
+            type="button"
+            [disabled]="busy() || unanswered() > 0 || !allSaved()"
+            (click)="submit()"
+          >
+            Submit test
+          </button>
+        }
+      </div>
+      @if (isLast() && unanswered() > 0) {
+        <p class="muted" role="status">
+          {{ unanswered() }}
+          {{ unanswered() === 1 ? 'question still needs' : 'questions still need' }}
+          an answer before you can submit.
+        </p>
+      }
+
+      <app-question-nav
+        [questions]="questions()"
+        [answers]="answers()"
+        [index]="index()"
+        (goTo)="goTo($event)"
+      />
+      <p class="muted deadline">
+        You can leave and carry on later. Submit before
+        {{ current.expiresAtUtc | date: 'd MMM y, HH:mm' : '+0200' }}.
+      </p>
+    </section>
+  }
+} @else if (test.isLoading()) {
+  <div class="page-loading"><mat-spinner diameter="40" aria-label="Loading" /></div>
+} @else {
+  <p class="state-message">We could not load this test. Please refresh the page.</p>
+}

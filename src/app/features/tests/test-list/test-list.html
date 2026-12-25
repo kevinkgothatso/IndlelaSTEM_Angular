@@ -1,0 +1,56 @@
+<h1 class="section-title">Test yourself</h1>
+<p class="page-intro">
+  Feeling ready? A test has up to 20 questions, chosen at random from all the quizzes of a
+  specialization. Your answers are saved as you go, so you can stop and carry on later. Submit your
+  test within 24 hours of starting it.
+</p>
+
+@if (errorMessage()) {
+  <p class="dialog-error" role="alert">{{ errorMessage() }}</p>
+}
+
+@if (tests.isLoading()) {
+  <div class="page-loading"><mat-spinner diameter="40" aria-label="Loading" /></div>
+} @else if (tests.hasValue()) {
+  @if (tests.value().length === 0) {
+    <p class="state-message">There are no tests yet. Please check again later.</p>
+  } @else {
+    <div class="card-grid">
+      @for (test of tests.value(); track test.slug) {
+        <article class="info-card">
+          <div>
+            <span class="field">{{ test.fieldName }}</span>
+            <h2>{{ test.name }}</h2>
+          </div>
+          <p>{{ test.cardIntro }}</p>
+          <span class="card-meta">{{ test.questionCount }} questions</span>
+          @if (test.bestScorePercent !== null) {
+            <span class="note">
+              Best {{ test.bestScorePercent }}% ({{ passLabel(test.bestScorePercent) }}), latest
+              {{ test.latestScorePercent }}%, {{ test.attemptCount }}
+              {{ test.attemptCount === 1 ? 'test' : 'tests' }}
+            </span>
+          }
+          @if (test.inProgress; as current) {
+            <span class="note">
+              In progress: {{ current.answeredCount }} of {{ current.totalQuestions }} answered.
+              Submit before {{ current.expiresAtUtc | date: 'd MMM y, HH:mm' : '+0200' }}.
+            </span>
+          }
+          <button
+            mat-flat-button
+            type="button"
+            class="card-action"
+            [disabled]="busy()"
+            [attr.aria-label]="action(test) + ': ' + test.name"
+            (click)="start(test)"
+          >
+            {{ action(test) }}
+          </button>
+        </article>
+      }
+    </div>
+  }
+} @else {
+  <p class="state-message">We could not load the tests. Please refresh the page.</p>
+}

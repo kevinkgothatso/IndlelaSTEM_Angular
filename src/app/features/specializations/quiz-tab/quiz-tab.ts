@@ -16,12 +16,16 @@ import { MatDialog } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { MatRadioModule } from '@angular/material/radio';
 import { RouterLink } from '@angular/router';
 import { Quiz, QuizCard, QuizResult } from '../../../core/quizzes/quizzes.models';
 import { QuizzesService } from '../../../core/quizzes/quizzes.service';
 import { readApiError } from '../../../shared/api-errors';
 import { ConfirmDialog, ConfirmDialogData } from '../../../shared/confirm-dialog/confirm-dialog';
+import { AnswerReview } from '../../../shared/questions/answer-review';
+import { passLabel } from '../../../shared/questions/pass-mark';
+import { QuestionForm } from '../../../shared/questions/question-form';
+import { QuestionNav } from '../../../shared/questions/question-nav';
+import { ScoreSummary } from '../../../shared/questions/score-summary';
 
 /**
  * The Comprehension quiz tab for an enrolled user (FR-QUIZ): choose a quiz, answer its questions
@@ -30,13 +34,16 @@ import { ConfirmDialog, ConfirmDialogData } from '../../../shared/confirm-dialog
 @Component({
   selector: 'app-quiz-tab',
   imports: [
+    AnswerReview,
     MatButtonModule,
     MatIconModule,
     MatProgressBarModule,
     MatProgressSpinnerModule,
-    MatRadioModule,
     NgTemplateOutlet,
+    QuestionForm,
+    QuestionNav,
     RouterLink,
+    ScoreSummary,
   ],
   templateUrl: './quiz-tab.html',
   styleUrl: './quiz-tab.scss',
@@ -94,10 +101,7 @@ export class QuizTab {
       : 'A taste of what comes later in the course, such as design patterns and security, explained step by step.';
   }
 
-  /** Same pass mark as the API (SRS 7.2). Only used for the label on a card. */
-  protected isPass(score: number): boolean {
-    return score >= 50;
-  }
+  protected readonly passLabel = passLabel;
 
   protected start(quiz: Pick<Quiz, 'type' | 'topicSlug'>): void {
     if (this.busy()) {

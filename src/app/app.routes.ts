@@ -89,11 +89,17 @@ export const routes: Routes = [
         title: 'Institutions | Indlela STEM',
       },
       {
+        // FR-TEST
         path: 'tests',
         canActivate: [authGuard],
-        loadComponent: placeholder,
-        data: { heading: 'Test yourself', icon: 'quiz' },
+        loadComponent: () => import('./features/tests/test-list/test-list').then((m) => m.TestList),
         title: 'Test yourself | Indlela STEM',
+      },
+      {
+        path: 'tests/:attemptId',
+        canActivate: [authGuard],
+        loadComponent: () => import('./features/tests/test-page/test-page').then((m) => m.TestPage),
+        title: 'Test | Indlela STEM',
       },
       {
         path: 'grading',
