@@ -13,6 +13,7 @@ export interface SpecializationCard {
   slug: string;
   name: string;
   cardIntro: string;
+  /** False shows "Coming soon": there is no Basic question yet, so it cannot be opened. */
   hasContent: boolean;
 }
 

@@ -1,0 +1,113 @@
+/** Q and A: admins create and edit specializations (FR-QA). */
+
+export type SpecializationStatus = 'Published' | 'Hidden';
+
+/** One row of the Q and A list (FR-QA-01). */
+export interface QaRow {
+  id: string;
+  slug: string;
+  name: string;
+  fieldName: string;
+  status: SpecializationStatus;
+  /** Without a Basic question users see "Coming soon" and cannot open it (FR-FLD-04). */
+  hasBasicQuiz: boolean;
+  questionCount: number;
+  videoCount: number;
+  updatedAtUtc: string;
+}
+
+export interface QaPage {
+  items: QaRow[];
+  /** Specializations that match the search and filters, on all pages together. */
+  totalCount: number;
+  /** All published specializations, whatever the filters. */
+  publishedCount: number;
+  hiddenCount: number;
+}
+
+export type QaSortColumn = 'name' | 'field' | 'questions' | 'updated';
+
+export interface QaListQuery {
+  /** Starts at 1. */
+  page: number;
+  pageSize: number;
+  search: string;
+  sort: QaSortColumn;
+  descending: boolean;
+  /** null shows all. */
+  fieldId: string | null;
+  /** null shows all. */
+  status: SpecializationStatus | null;
+}
+
+/** The choices and limits of the form. They come from the API, so that a limit is changed in one place. */
+export interface QaOptions {
+  fields: { id: string; name: string }[];
+  subjects: { id: number; name: string }[];
+  maxInstitutions: number;
+  maxTools: number;
+  maxCompanies: number;
+  maxVideos: number;
+}
+
+export type QuizTypeName = 'basic' | 'advanced' | 'specific';
+
+export interface QaQuestion {
+  /** null for a question that is not saved yet. */
+  id: number | null;
+  quizType: QuizTypeName;
+  /** The language or tool of a Specific question. */
+  topic: string | null;
+  statement: string | null;
+  text: string;
+  codeSnippet: string | null;
+  explanation: string | null;
+  options: QaOption[];
+}
+
+export interface QaOption {
+  text: string;
+  isCorrect: boolean;
+}
+
+export interface QaVideo {
+  /** null for a video that is not saved yet. */
+  id: number | null;
+  url: string;
+  title: string;
+  speakerName: string | null;
+  speakerJobTitle: string | null;
+  description: string | null;
+}
+
+/** All three stages, sent and saved together (FR-QA-14). */
+export interface SaveSpecialization {
+  fieldId: string;
+  name: string;
+  cardIntro: string;
+  overview: string;
+  practitionerTitle: string | null;
+  practitionerTitlePlural: string | null;
+  subjects: { subjectId: number; isRequired: boolean }[];
+  subjectsNote: string | null;
+  institutions: string[];
+  tools: string[];
+  toolsSummary: string | null;
+  toolsDetail: string | null;
+  companies: string[];
+  salaryMinAnnual: number | null;
+  salaryMaxAnnual: number | null;
+  salaryUpdatedYear: number | null;
+  questions: QaQuestion[];
+  videos: QaVideo[];
+  /** Only when editing: catches changes by someone else in the meantime. */
+  rowVersion?: string;
+}
+
+export interface QaDetail extends Omit<SaveSpecialization, 'overview' | 'rowVersion'> {
+  id: string;
+  slug: string;
+  status: SpecializationStatus;
+  overview: string | null;
+  rowVersion: string;
+}

@@ -88,9 +88,16 @@
           </section>
         }
 
-        @if (spec.toolsSummary || spec.toolsDetail) {
+        @if (spec.tools.length > 0 || spec.toolsSummary || spec.toolsDetail) {
           <section class="text-card">
             <h2 class="text-heading">What technologies and tools do {{ practitioners(spec) }} use?</h2>
+            @if (spec.tools.length > 0) {
+              <ul class="chip-list tools" aria-label="Tools">
+                @for (tool of spec.tools; track tool) {
+                  <li>{{ tool }}</li>
+                }
+              </ul>
+            }
             @if (spec.toolsSummary) {
               <p class="long-text">{{ spec.toolsSummary }}</p>
             }

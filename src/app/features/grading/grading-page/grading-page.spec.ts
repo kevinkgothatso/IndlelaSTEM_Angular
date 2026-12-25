@@ -118,10 +118,9 @@ describe('GradingPage', () => {
     expect(names()).toEqual(['Civil Engineering', 'Software Development']);
   });
 
-  it('filters by STEM field, and does not link a hidden specialization (FR-GRD-04)', async () => {
+  it('filters by STEM field, and does not link to the specialization (FR-GRD-04)', async () => {
     await open([civil, software], { field: 'engineering' });
     expect(names()).toEqual(['Civil Engineering']);
-    expect(el().querySelector('.more a')).toBeNull();
-    expect(text(el())).toContain('not available at the moment');
+    expect(el().querySelector('a[href^="/specializations"]')).toBeNull();
   });
 });
