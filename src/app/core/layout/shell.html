@@ -38,11 +38,11 @@
           <mat-icon matListItemIcon>home</mat-icon>
           <span matListItemTitle>Home</span>
         </a>
-        <a mat-list-item routerLink="/login" (click)="drawerOpen.set(false)">
+        <a mat-list-item routerLink="/login" [queryParams]="returnParams()" (click)="drawerOpen.set(false)">
           <mat-icon matListItemIcon>login</mat-icon>
           <span matListItemTitle>Login</span>
         </a>
-        <a mat-list-item routerLink="/register" (click)="drawerOpen.set(false)">
+        <a mat-list-item routerLink="/register" [queryParams]="returnParams()" (click)="drawerOpen.set(false)">
           <mat-icon matListItemIcon>person_add</mat-icon>
           <span matListItemTitle>Register</span>
         </a>
@@ -109,8 +109,8 @@
           </button>
         </mat-menu>
       } @else if (!isSmall()) {
-        <a mat-button routerLink="/login" class="nav-button">Login</a>
-        <a mat-flat-button routerLink="/register">Register</a>
+        <a mat-button routerLink="/login" [queryParams]="returnParams()" class="nav-button">Login</a>
+        <a mat-flat-button routerLink="/register" [queryParams]="returnParams()">Register</a>
       }
     </header>
 
@@ -123,6 +123,12 @@
 
     <footer class="footer">
       <span>&copy; {{ year }} Indlela STEM. All rights reserved.</span>
+      <span class="footer-links">
+        <a routerLink="/privacy">Privacy notice</a>
+        @if (contactEmail) {
+          <a [href]="'mailto:' + contactEmail">{{ contactEmail }}</a>
+        }
+      </span>
     </footer>
   </mat-sidenav-content>
 </mat-sidenav-container>

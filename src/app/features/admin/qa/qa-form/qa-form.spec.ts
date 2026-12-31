@@ -7,7 +7,10 @@ import { QaForm } from './qa-form';
 
 const base = '/api/admin/specializations';
 const options: QaOptions = {
-  fields: [{ id: 'f1', name: 'ICT' }],
+  fields: [
+    { id: 'f1', name: 'ICT' },
+    { id: 'f2', name: 'Engineering' },
+  ],
   subjects: [
     { id: 1, name: 'Mathematics' },
     { id: 2, name: 'Physical Sciences' },
@@ -18,9 +21,14 @@ const options: QaOptions = {
   ],
   tools: [{ id: 21, name: 'Docker' }],
   companies: [],
+  careers: [
+    { id: 31, name: 'DevOps Engineer', fieldId: 'f1' },
+    { id: 32, name: 'Civil Engineer', fieldId: 'f2' },
+  ],
   maxInstitutions: 15,
   maxTools: 15,
   maxCompanies: 30,
+  maxCareers: 40,
   maxVideos: 20,
   maxVideoBytes: 500 * 1024 * 1024,
 };
@@ -46,6 +54,9 @@ const detail = (questions: QaQuestion[]): QaDetail => ({
   name: 'DevOps',
   cardIntro: 'Building and running software.',
   overview: 'O'.repeat(60),
+  tertiaryStudy: 'T'.repeat(60),
+  dayToDayWork: 'D'.repeat(60),
+  businessOpportunities: 'B'.repeat(60),
   practitionerTitle: null,
   practitionerTitlePlural: null,
   subjects: [
@@ -58,6 +69,7 @@ const detail = (questions: QaQuestion[]): QaDetail => ({
   toolsSummary: null,
   toolsDetail: null,
   companies: [],
+  careers: [31],
   salaryMinAnnual: null,
   salaryMaxAnnual: null,
   salaryUpdatedYear: null,
@@ -120,6 +132,9 @@ describe('QaForm', () => {
       'Choose at least one institution.',
       'Choose at least one tool.',
       'Choose at least one school subject.',
+      'Enter what is studied.',
+      'Enter the day-to-day work.',
+      'Enter the business opportunities.',
     ]) {
       expect(el().textContent).toContain(text);
     }
@@ -166,6 +181,8 @@ describe('QaForm', () => {
       rowVersion: 'v1',
       institutions: [11],
       tools: [21],
+      careers: [31],
+      tertiaryStudy: 'T'.repeat(60),
       subjects: [
         { subjectId: 1, isRequired: true },
         { subjectId: 2, isRequired: false },
@@ -175,6 +192,29 @@ describe('QaForm', () => {
     await settle();
     expect(navigate).toHaveBeenCalledWith('/admin/specializations');
     expect(fixture.componentInstance.hasUnsavedChanges()).toBe(false);
+  });
+
+  it('needs a career path of the chosen STEM field, and keeps the choice per field (FR-QA-06)', async () => {
+    await open(detail([question(1, 'basic')]));
+    const list = () => el().querySelector('ol[aria-label^="Careers"]')?.textContent ?? '';
+    const chooseField = async (name: string) => {
+      el().querySelector<HTMLElement>('.mat-mdc-select-trigger')!.click();
+      await settle();
+      Array.from(document.querySelectorAll<HTMLElement>('mat-option'))
+        .find((o) => o.textContent!.trim() === name)!
+        .click();
+      await settle();
+    };
+    expect(list()).toContain('DevOps Engineer');
+
+    await chooseField('Engineering');
+    expect(list()).toBe('');
+    button('Save changes').click(); // sends nothing
+    await settle();
+    expect(el().textContent).toContain('Choose at least one career path.');
+
+    await chooseField('ICT');
+    expect(list()).toContain('DevOps Engineer');
   });
 
   it('says which question an API message is about', async () => {

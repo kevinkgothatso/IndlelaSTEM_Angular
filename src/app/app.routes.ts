@@ -67,6 +67,7 @@ export const routes: Routes = [
       {
         // FR-SPC: anyone can read the Information tab.
         path: 'specializations/:slug',
+        canDeactivate: [leaveGuard],
         loadComponent: () =>
           import('./features/specializations/specialization-page/specialization-page').then(
             (m) => m.SpecializationPageComponent,
@@ -76,6 +77,7 @@ export const routes: Routes = [
       {
         // FR-QUIZ: the same page, opened on the Comprehension quiz tab.
         path: 'specializations/:slug/quiz',
+        canDeactivate: [leaveGuard],
         loadComponent: () =>
           import('./features/specializations/specialization-page/specialization-page').then(
             (m) => m.SpecializationPageComponent,
@@ -86,12 +88,26 @@ export const routes: Routes = [
       {
         // FR-VID: the same page, opened on the Videos tab.
         path: 'specializations/:slug/videos',
+        canDeactivate: [leaveGuard],
         loadComponent: () =>
           import('./features/specializations/specialization-page/specialization-page').then(
             (m) => m.SpecializationPageComponent,
           ),
         data: { tab: 'videos' },
         title: 'Videos | Indlela STEM',
+      },
+      {
+        // FR-SPC-12
+        path: 'careers/:slug',
+        loadComponent: () =>
+          import('./features/careers/career-page/career-page').then((m) => m.CareerPageComponent),
+        title: 'Career path | Indlela STEM',
+      },
+      {
+        // FR-REG-05: public, because visitors read it before they register.
+        path: 'privacy',
+        loadComponent: () => import('./features/privacy/privacy-page').then((m) => m.PrivacyPage),
+        title: 'Privacy notice | Indlela STEM',
       },
       {
         // FR-TEST: only when the user turned it on in their account.

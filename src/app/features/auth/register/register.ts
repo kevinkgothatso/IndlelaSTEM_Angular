@@ -9,7 +9,7 @@ import { MatInputModule } from '@angular/material/input';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSelectModule } from '@angular/material/select';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { MAXIMUM_AGE, MINIMUM_AGE, PROVINCES, SCHOOL_GRADES } from '../../../core/auth/auth.models';
+import { MAXIMUM_AGE, PROVINCES, SCHOOL_GRADES } from '../../../core/auth/auth.models';
 import { safeReturnUrl } from '../../../core/auth/auth.guards';
 import { AuthService } from '../../../core/auth/auth.service';
 import { readApiError } from '../../../shared/api-errors';
@@ -44,15 +44,10 @@ export class Register {
 
   protected readonly grades = SCHOOL_GRADES;
   protected readonly provinces = PROVINCES;
-  protected readonly minimumAge = MINIMUM_AGE;
 
   private readonly today = new Date();
-  /** Latest allowed birth date: MINIMUM_AGE years ago. */
-  protected readonly maxBirthDate = new Date(
-    this.today.getFullYear() - MINIMUM_AGE,
-    this.today.getMonth(),
-    this.today.getDate(),
-  );
+  /** People of any age can register, so only a date in the future is refused. */
+  protected readonly maxBirthDate = this.today;
   protected readonly minBirthDate = new Date(
     this.today.getFullYear() - MAXIMUM_AGE,
     this.today.getMonth(),

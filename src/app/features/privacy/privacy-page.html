@@ -1,0 +1,132 @@
+<h1 class="section-title">Privacy notice</h1>
+<p class="page-intro">
+  What Indlela STEM stores about you, why, and what you can do about it. Last changed on 31 December
+  2026.
+</p>
+
+<article class="text-card notice">
+  <section>
+    <h2 class="text-heading">Who is responsible for your information</h2>
+    <p>
+      @if (responsibleParty) {
+        {{ responsibleParty }} runs Indlela STEM and is responsible for your personal information
+        under the Protection of Personal Information Act (POPIA).
+      } @else {
+        <mark
+          >The name of the person or business that runs Indlela STEM still has to be added.</mark
+        >
+      }
+    </p>
+    <p>
+      @if (contactEmail) {
+        For any question or request, write to
+        <a [href]="'mailto:' + contactEmail">{{ contactEmail }}</a>.
+      } @else {
+        <mark>The contact email address still has to be added.</mark>
+      }
+    </p>
+  </section>
+
+  <section>
+    <h2 class="text-heading">If you are under 18</h2>
+    <p>
+      People of any age can use Indlela STEM. If you are under 18, please read this notice with a
+      parent or guardian before you register.
+    </p>
+  </section>
+
+  <section>
+    <h2 class="text-heading">What we store, and why</h2>
+    <ul>
+      <li>
+        <strong>Your name and email address</strong>, to create your account, log you in and send
+        you a link when you forget your password.
+      </li>
+      <li>
+        <strong>Your password</strong>, in a scrambled form that nobody can read, not even us.
+      </li>
+      <li><strong>Your date of birth</strong>, for statistics on age groups.</li>
+      <li>
+        <strong>Your school grade and province</strong>, if you choose to give them, for statistics.
+      </li>
+      <li>
+        <strong>What you do in the app</strong> while you are logged in: the specializations you
+        open and enrol in, and your quiz and test answers and scores. We use it to show you your
+        progress, and for statistics.
+      </li>
+      <li>
+        <strong>Dates and times</strong>: when you registered and accepted this notice, when you
+        last logged in, and when we last sent you a password email.
+      </li>
+    </ul>
+    <p>
+      Your name, email address, password and date of birth are needed for an account. You can read
+      about the STEM fields, specializations and careers without one; then we only count that a page
+      was opened, not by whom.
+    </p>
+  </section>
+
+  <section>
+    <h2 class="text-heading">Who can see it</h2>
+    <p>
+      The people who manage Indlela STEM can see your name, email address and when you registered
+      and last logged in. The statistics they see do not say who you are. We do not sell your
+      information or use it for advertising.
+    </p>
+    <p>
+      These services receive some information when you use the app. They may handle it outside South
+      Africa:
+    </p>
+    <ul>
+      <li>
+        <strong>Cloudflare</strong> checks on the registration page that you are a person and not a
+        program. It receives technical information about your browser and your internet address.
+      </li>
+      <li>
+        <strong>YouTube and Vimeo</strong> receive your internet address when you play or open a
+        video that is on their site.
+      </li>
+      <li>
+        <strong>Google Fonts</strong> supplies the lettering of the app and receives your internet
+        address.
+      </li>
+      <li>
+        <strong>Our email service</strong> delivers the password emails and receives your name and
+        email address for that.
+      </li>
+    </ul>
+  </section>
+
+  <section>
+    <h2 class="text-heading">Cookies</h2>
+    <p>
+      We use only the cookies that the app needs: one keeps you logged in, and the others protect
+      you against forged requests. There are no advertising or tracking cookies of our own.
+    </p>
+  </section>
+
+  <section>
+    <h2 class="text-heading">How long we keep it</h2>
+    <p>
+      We keep your information until you delete your account. Then your name, email address,
+      password, date of birth, school grade and province are removed. Your enrolments, scores and
+      page views stay for the statistics, without anything that says they were yours.
+    </p>
+  </section>
+
+  <section>
+    <h2 class="text-heading">Your rights</h2>
+    <p>On your <a routerLink="/account">Account page</a> you can:</p>
+    <ul>
+      <li>correct your name, school grade and province</li>
+      <li>download everything we store about you</li>
+      <li>delete your account</li>
+    </ul>
+    <p>
+      You can also ask us to correct your email address or date of birth, or object to how we use
+      your information. If you are not satisfied with our answer, you can complain to the
+      <a href="https://inforegulator.org.za" target="_blank" rel="noopener">Information Regulator</a
+      >.
+    </p>
+  </section>
+</article>

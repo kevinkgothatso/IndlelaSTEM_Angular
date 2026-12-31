@@ -70,6 +70,14 @@
           </section>
         }
 
+        <!-- FR-SPC-04 -->
+        @if (spec.dayToDayWork) {
+          <section class="text-card">
+            <h2 class="text-heading">What do {{ practitioners(spec) }} do every day?</h2>
+            <p class="long-text">{{ spec.dayToDayWork }}</p>
+          </section>
+        }
+
         <!-- FR-SPC-07: inline list, each marked Required or Recommended. -->
         @if (spec.subjects.length > 0) {
           <section class="text-card">
@@ -85,6 +93,14 @@
             @if (spec.subjectsNote) {
               <p class="subjects-note">{{ spec.subjectsNote }}</p>
             }
+          </section>
+        }
+
+        <!-- FR-SPC-03 -->
+        @if (spec.tertiaryStudy) {
+          <section class="text-card">
+            <h2 class="text-heading">What will you study?</h2>
+            <p class="long-text">{{ spec.tertiaryStudy }}</p>
           </section>
         }
 
@@ -119,13 +135,24 @@
           </section>
         }
 
+        <!-- FR-SPC-05 -->
+        @if (spec.businessOpportunities) {
+          <section class="text-card">
+            <h2 class="text-heading">Running your own business in {{ spec.name }}</h2>
+            <p class="long-text">{{ spec.businessOpportunities }}</p>
+          </section>
+        }
+
+        <!-- FR-SPC-06: the chosen careers, or all of the STEM field while none are chosen. -->
         @if (spec.careers.length > 0) {
           <section class="text-card">
             <div class="careers-head">
               <div>
-                <h2 class="text-heading">Positions and careers in {{ spec.fieldName }}</h2>
+                <h2 class="text-heading">
+                  Positions and careers in {{ spec.careersAreForField ? spec.fieldName : spec.name }}
+                </h2>
                 <p class="muted">
-                  {{ spec.careers.length }} careers, each with its positions from the first job to the most senior.
+                  {{ spec.careers.length }} {{ spec.careers.length === 1 ? 'career' : 'careers' }}, each with its positions from the first job to the most senior.
                 </p>
               </div>
               <mat-form-field appearance="outline" class="career-search" subscriptSizing="dynamic">
@@ -149,7 +176,7 @@
               <ul class="career-grid">
                 @for (career of filteredCareers(); track career.slug) {
                   <li class="career">
-                    <h3>{{ career.title }}</h3>
+                    <h3><a [routerLink]="['/careers', career.slug]">{{ career.title }}</a></h3>
                     <p>{{ career.description }}</p>
                     @if (career.positions.length > 0) {
                       <ol class="positions" aria-label="Positions, from first to most senior">
@@ -226,7 +253,7 @@
         <p>Log in to {{ what }} for {{ spec.name }}.</p>
         <div class="gated-actions">
           <a mat-flat-button routerLink="/login" [queryParams]="{ returnUrl: returnUrl() }">Log in</a>
-          <a mat-button routerLink="/register">Register</a>
+          <a mat-button routerLink="/register" [queryParams]="{ returnUrl: returnUrl() }">Register</a>
         </div>
       }
     </div>

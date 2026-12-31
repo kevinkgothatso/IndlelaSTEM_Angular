@@ -1,9 +1,11 @@
 import { BreakpointObserver } from '@angular/cdk/layout';
+import { Location } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
   ElementRef,
+  computed,
   inject,
   signal,
   viewChild,
@@ -16,7 +18,9 @@ import { MatListModule } from '@angular/material/list';
 import { MatMenuModule } from '@angular/material/menu';
 import { MatSidenavModule } from '@angular/material/sidenav';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
-import { filter, map } from 'rxjs';
+import { filter, map, of } from 'rxjs';
+import { environment } from '../../../environments/environment';
+import { CanLeave, LEAVE_CONFIRMED } from '../../shared/leave-guard';
 import { AuthService } from '../auth/auth.service';
 
 export interface NavLink {
@@ -56,10 +60,27 @@ export class Shell {
   protected readonly drawerOpen = signal(false);
   protected readonly year = new Date().getFullYear();
 
+  protected readonly contactEmail = environment.contactEmail;
+
+  /** The address of the open page, also after a change of tab, which the router does not see. */
+  private readonly location = inject(Location);
+  private readonly url = signal(this.location.path());
+
+  /** Login and Register bring the visitor back to this page (FR-REG-08, FR-AUTH-09). */
+  protected readonly returnParams = computed(() =>
+    /^\/(home|403|404)?$/.test(this.url()) ? {} : { returnUrl: this.url() },
+  );
+
+  private readonly outlet = viewChild.required(RouterOutlet);
+
   /** The scrolling content area between the nav bar and the footer. */
   private readonly scrollArea = viewChild.required<ElementRef<HTMLElement>>('scrollArea');
 
   constructor() {
+    inject(DestroyRef).onDestroy(
+      this.location.onUrlChange(() => this.url.set(this.location.path())),
+    );
+
     // The window no longer scrolls, so start each new page at the top of the content area.
     this.router.events
       .pipe(
@@ -95,12 +116,22 @@ export class Shell {
 
   protected logout(): void {
     this.drawerOpen.set(false);
-    // FR-AUTH-06: the cookie is removed and the user returns to the home page.
+    // Ask before the session ends: afterwards the page can no longer save or submit anything.
+    const page = this.outlet().component as Partial<CanLeave>;
+    const canLeave = page.canLeave?.() ?? true;
+    (typeof canLeave === 'boolean' ? of(canLeave) : canLeave)
+      .pipe(filter((confirmed) => confirmed))
+      .subscribe(() => this.endSession());
+  }
+
+  /** FR-AUTH-06: the cookie is removed and the user returns to the home page. */
+  private endSession(): void {
+    const goHome = () => this.router.navigateByUrl('/', { info: LEAVE_CONFIRMED });
     this.auth.logout().subscribe({
-      next: () => this.router.navigateByUrl('/'),
+      next: goHome,
       error: () => {
         this.auth.clearUser();
-        this.router.navigateByUrl('/');
+        goHome();
       },
     });
   }

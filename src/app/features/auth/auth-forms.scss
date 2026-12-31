@@ -76,6 +76,12 @@ form {
 .security-check {
   margin: 4px 0 16px;
 
+  .privacy-link {
+    display: block;
+    padding: 0 0 4px 44px;
+    font-size: 0.9rem;
+  }
+
   mat-error {
     display: block;
     padding-left: 12px;

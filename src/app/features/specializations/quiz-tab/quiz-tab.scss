@@ -77,3 +77,30 @@
     margin-bottom: 0;
   }
 }
+
+/* FR-QUIZ-07: links to the videos, below the score. */
+.videos {
+  ul {
+    display: grid;
+    gap: 12px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  li {
+    display: flex;
+    gap: 10px;
+  }
+
+  mat-icon {
+    flex-shrink: 0;
+    color: var(--color-secondary);
+  }
+
+  .speaker {
+    display: block;
+    font-size: 0.9rem;
+    color: var(--color-text-muted);
+  }
+}

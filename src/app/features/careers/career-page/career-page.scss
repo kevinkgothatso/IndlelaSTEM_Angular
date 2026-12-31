@@ -1,0 +1,47 @@
+/* The positions as steps on a line, the first job at the top. */
+.steps {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+
+  li {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-height: 48px;
+    font-weight: 600;
+    color: var(--color-primary);
+    counter-increment: step;
+
+    &::before {
+      content: counter(step);
+      z-index: 1;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--color-primary);
+      color: var(--color-white);
+      font-size: 0.85rem;
+    }
+
+    &:not(:last-child)::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 15px;
+      width: 2px;
+      height: 100%;
+      background: var(--color-secondary-alt);
+    }
+  }
+}
+
+.list-heading {
+  margin: 40px 0 16px;
+  font-size: 1.5rem;
+}

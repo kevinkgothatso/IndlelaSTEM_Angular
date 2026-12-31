@@ -13,7 +13,7 @@ import {
   untracked,
   viewChild,
 } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import {
   AbstractControl,
   FormBuilder,
@@ -131,6 +131,9 @@ export class QaForm implements CanLeave {
       name: ['', textRule('a name', { min: 2, max: 150 })],
       cardIntro: ['', textRule('a short introduction', { min: 20, max: 300 })],
       overview: ['', textRule('an overview', { min: 50, max: 8000 })],
+      tertiaryStudy: ['', textRule('what is studied', { min: 50, max: 8000 })],
+      dayToDayWork: ['', textRule('the day-to-day work', { min: 50, max: 8000 })],
+      businessOpportunities: ['', textRule('the business opportunities', { min: 50, max: 8000 })],
       practitionerTitle: ['', textRule('a job title', { max: 100, required: false })],
       practitionerTitlePlural: ['', textRule('a job title', { max: 100, required: false })],
       requiredSubjects: [[] as number[]],
@@ -141,6 +144,7 @@ export class QaForm implements CanLeave {
       toolsSummary: ['', textRule('a text', { max: 8000, required: false })],
       toolsDetail: ['', textRule('a text', { max: 8000, required: false })],
       companies: [[] as number[]],
+      careers: [[] as number[], listRule('at least one career path')],
       salaryMinAnnual: [null as number | null, wholeNumber(0, 2_147_483_647)],
       salaryMaxAnnual: [null as number | null, wholeNumber(0, 2_147_483_647)],
       salaryUpdatedYear: [null as number | null, wholeNumber(2000, 2100)],
@@ -163,6 +167,14 @@ export class QaForm implements CanLeave {
   protected readonly recommendedSubjects = computed(
     () => this.formValue().recommendedSubjects ?? [],
   );
+  /** FR-QA-06: only the careers of the chosen STEM field. */
+  protected readonly careerChoices = computed(() => {
+    const fieldId = this.formValue().fieldId;
+    return (this.options()?.careers ?? []).filter((career) => career.fieldId === fieldId);
+  });
+  /** The STEM field that the chosen careers belong to, and the choice made for the other fields. */
+  private careersField = '';
+  private readonly careersOfOtherFields = new Map<string, number[]>();
   protected readonly salaryPreview = computed(() => {
     const { salaryMinAnnual: min, salaryMaxAnnual: max } = this.formValue();
     if (min == null || max == null || min > max) {
@@ -224,6 +236,9 @@ export class QaForm implements CanLeave {
       const id = this.id();
       untracked(() => this.load(id));
     });
+    this.form.controls.fieldId.valueChanges
+      .pipe(takeUntilDestroyed())
+      .subscribe((fieldId) => this.switchCareers(fieldId));
   }
 
   protected load(id = this.id()): void {
@@ -258,15 +273,34 @@ export class QaForm implements CanLeave {
     }
   }
 
+  /**
+   * Careers of another STEM field cannot stay. They come back when the admin goes back to that field, so
+   * that a wrong click does not lose them.
+   */
+  private switchCareers(fieldId: string): void {
+    if (fieldId === this.careersField) {
+      return;
+    }
+    const careers = this.form.controls.careers;
+    this.careersOfOtherFields.set(this.careersField, careers.value);
+    this.careersField = fieldId;
+    careers.setValue(this.careersOfOtherFields.get(fieldId) ?? []);
+  }
+
   private fill(spec: QaDetail): void {
     const subjects = (isRequired: boolean) =>
       spec.subjects.filter((s) => s.isRequired === isRequired).map((s) => s.subjectId);
     this.existing.set(spec);
+    this.careersField = spec.fieldId;
+    this.careersOfOtherFields.clear();
     this.form.reset({
       fieldId: spec.fieldId,
       name: spec.name,
       cardIntro: spec.cardIntro,
       overview: spec.overview ?? '',
+      tertiaryStudy: spec.tertiaryStudy ?? '',
+      dayToDayWork: spec.dayToDayWork ?? '',
+      businessOpportunities: spec.businessOpportunities ?? '',
       practitionerTitle: spec.practitionerTitle ?? '',
       practitionerTitlePlural: spec.practitionerTitlePlural ?? '',
       requiredSubjects: subjects(true),
@@ -277,6 +311,7 @@ export class QaForm implements CanLeave {
       toolsSummary: spec.toolsSummary ?? '',
       toolsDetail: spec.toolsDetail ?? '',
       companies: spec.companies,
+      careers: spec.careers,
       salaryMinAnnual: spec.salaryMinAnnual,
       salaryMaxAnnual: spec.salaryMaxAnnual,
       salaryUpdatedYear: spec.salaryUpdatedYear,
@@ -319,7 +354,7 @@ export class QaForm implements CanLeave {
   }
 
   /** The lists show their message only after the admin tried to continue. */
-  protected listMessage(name: 'institutions' | 'tools' | 'companies'): string {
+  protected listMessage(name: 'institutions' | 'tools' | 'companies' | 'careers'): string {
     return this.checked() ? this.message(name) : '';
   }
 
@@ -514,6 +549,9 @@ export class QaForm implements CanLeave {
       name: value.name.trim(),
       cardIntro: value.cardIntro.trim(),
       overview: value.overview.trim(),
+      tertiaryStudy: value.tertiaryStudy.trim(),
+      dayToDayWork: value.dayToDayWork.trim(),
+      businessOpportunities: value.businessOpportunities.trim(),
       practitionerTitle: textOrNull(value.practitionerTitle),
       practitionerTitlePlural: textOrNull(value.practitionerTitlePlural),
       subjects: [
@@ -526,6 +564,7 @@ export class QaForm implements CanLeave {
       toolsSummary: textOrNull(value.toolsSummary),
       toolsDetail: textOrNull(value.toolsDetail),
       companies: value.companies,
+      careers: value.careers,
       salaryMinAnnual: value.salaryMinAnnual,
       salaryMaxAnnual: value.salaryMaxAnnual,
       salaryUpdatedYear: value.salaryUpdatedYear,

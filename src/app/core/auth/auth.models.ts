@@ -70,6 +70,5 @@ export const PROVINCES: string[] = [
   'Western Cape',
 ];
 
-/** Must match RegisterRequest.MinimumAge / MaximumAge in the API. */
-export const MINIMUM_AGE = 10;
-export const MAXIMUM_AGE = 100;
+/** Only to catch typing mistakes in the year. Must match RegisterRequest.MaximumAge in the API. */
+export const MAXIMUM_AGE = 120;

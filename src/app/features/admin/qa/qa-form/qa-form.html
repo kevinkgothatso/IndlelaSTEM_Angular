@@ -76,6 +76,37 @@
             <mat-error>{{ message('overview') }}</mat-error>
           </mat-form-field>
 
+          <!-- FR-QA-05 -->
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-label>What is studied at tertiary level</mat-label>
+            <textarea matInput formControlName="tertiaryStudy" rows="8" maxlength="8000"></textarea>
+            <mat-hint align="end">{{ form.controls.tertiaryStudy.value.length }} / 8000</mat-hint>
+            <mat-error>{{ message('tertiaryStudy') }}</mat-error>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-label>Day-to-day work</mat-label>
+            <textarea matInput formControlName="dayToDayWork" rows="8" maxlength="8000"></textarea>
+            <mat-hint>What people in this field do every day.</mat-hint>
+            <mat-hint align="end">{{ form.controls.dayToDayWork.value.length }} / 8000</mat-hint>
+            <mat-error>{{ message('dayToDayWork') }}</mat-error>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-label>Business opportunities</mat-label>
+            <textarea
+              matInput
+              formControlName="businessOpportunities"
+              rows="8"
+              maxlength="8000"
+            ></textarea>
+            <mat-hint>How someone can run their own business in this field.</mat-hint>
+            <mat-hint align="end"
+              >{{ form.controls.businessOpportunities.value.length }} / 8000</mat-hint
+            >
+            <mat-error>{{ message('businessOpportunities') }}</mat-error>
+          </mat-form-field>
+
           <div class="pair">
             <mat-form-field appearance="outline">
               <mat-label>What one person is called (optional)</mat-label>
@@ -194,6 +225,26 @@
           <ng-container
             [ngTemplateOutlet]="missing"
             [ngTemplateOutletContext]="{ path: 'companies', page: 'Companies' }"
+          />
+        </section>
+
+        <!-- FR-QA-06 -->
+        <section class="text-card">
+          <h2 class="text-heading">Career paths</h2>
+          @if (form.controls.fieldId.value) {
+            <app-list-picker
+              formControlName="careers"
+              label="Careers that this specialization leads to"
+              [options]="careerChoices()"
+              [max]="choices.maxCareers"
+              [error]="listMessage('careers')"
+            />
+          } @else {
+            <p class="muted">Choose a STEM field first. The career paths come from that field.</p>
+          }
+          <ng-container
+            [ngTemplateOutlet]="missing"
+            [ngTemplateOutletContext]="{ path: 'careers', page: 'Career paths' }"
           />
         </section>
 
