@@ -84,6 +84,7 @@ describe('QuizTab', () => {
     };
     http.expectOne(`${base}/specific?topic=css`).flush(quiz);
     await settle();
+    expect(fixture.componentInstance.hasUnsentAnswers()).toBe(false);
     // FR-QUIZ-19: statement, then code, then the question at the bottom.
     expect(
       Array.from(el().querySelectorAll('.statement, .code, .question-text')).map((e) => e.className),
@@ -101,6 +102,11 @@ describe('QuizTab', () => {
     el().querySelectorAll<HTMLInputElement>('input[type=radio]')[0].click();
     await settle();
     expect(button('Submit answers').disabled).toBe(false);
+    expect(fixture.componentInstance.hasUnsentAnswers()).toBe(true);
+    // FR-QUIZ-18: closing the browser tab asks first.
+    const unload = new Event('beforeunload', { cancelable: true });
+    window.dispatchEvent(unload);
+    expect(unload.defaultPrevented).toBe(true);
     button('Submit answers').click();
 
     const request = http.expectOne(`${base}/specific/attempts?topic=css`);
@@ -122,7 +128,19 @@ describe('QuizTab', () => {
       })),
     };
     request.flush(result);
+    fixture.detectChanges(); // not settle: it would wait for the videos
+    // FR-QUIZ-07: a link opens the site, an uploaded file its own address.
+    const video = { title: 'A day at work', speakerName: 'Thandi', speakerJobTitle: 'Developer', description: null };
+    http.expectOne('/api/specializations/ict-software-development/videos').flush([
+      { ...video, id: 'v1', externalUrl: 'https://youtu.be/aqz-KE-bpKQ' },
+      { ...video, id: 'v2', externalUrl: null },
+    ]);
     await settle();
+    expect(Array.from(el().querySelectorAll('.videos a')).map((a) => a.getAttribute('href'))).toEqual([
+      'https://youtu.be/aqz-KE-bpKQ',
+      '/api/videos/v2/stream',
+    ]);
+    expect(fixture.componentInstance.hasUnsentAnswers()).toBe(false);
     expect(el().querySelector('.score')?.textContent).toContain('Pass');
     expect(el().textContent).toContain('You got 1 of 2 questions right');
     expect(el().querySelector('.fit a')?.getAttribute('href')).toBe('/fields/ict');

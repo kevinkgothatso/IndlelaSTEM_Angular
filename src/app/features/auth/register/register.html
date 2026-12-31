@@ -62,7 +62,7 @@
       } @else if (form.controls.dateOfBirth.hasError('required')) {
         <mat-error>Enter your date of birth.</mat-error>
       } @else if (form.controls.dateOfBirth.hasError('matDatepickerMax')) {
-        <mat-error>You must be at least {{ minimumAge }} years old to register.</mat-error>
+        <mat-error>The date of birth cannot be in the future.</mat-error>
       } @else if (form.controls.dateOfBirth.hasError('matDatepickerMin')) {
         <mat-error>Enter a valid date of birth.</mat-error>
       } @else if (form.controls.dateOfBirth.hasError('server')) {
@@ -146,6 +146,11 @@
       <mat-checkbox formControlName="acceptPrivacy">
         I have read and accept the privacy notice
       </mat-checkbox>
+      <!-- A new tab, so that what is typed on this form is not lost. -->
+      <a class="privacy-link" routerLink="/privacy" target="_blank">
+        Read the privacy notice
+        <span class="cdk-visually-hidden">(opens a new tab)</span>
+      </a>
       @if (form.controls.acceptPrivacy.touched && form.controls.acceptPrivacy.invalid) {
         <mat-error>You must accept the privacy notice to register.</mat-error>
       }
@@ -168,5 +173,5 @@
     </button>
   </form>
 
-  <p class="switch">Already have an account? <a routerLink="/login">Log in</a></p>
+  <p class="switch">Already have an account? <a routerLink="/login" queryParamsHandling="preserve">Log in</a></p>
 </app-auth-layout>

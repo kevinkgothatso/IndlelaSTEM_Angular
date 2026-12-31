@@ -23,6 +23,29 @@
       </div>
     </section>
 
+    <!-- FR-QUIZ-07 -->
+    @if (videoLinks().length > 0) {
+      <section class="text-card videos">
+        <h2 class="text-heading">Learn more: videos on {{ specializationName() }}</h2>
+        <ul>
+          @for (video of videoLinks(); track video.id) {
+            <li>
+              <mat-icon aria-hidden="true">smart_display</mat-icon>
+              <span>
+                <a [href]="video.url" target="_blank" rel="noopener">{{ video.title }}</a>
+                @if (video.speaker) {
+                  <span class="speaker">{{ video.speaker }}</span>
+                }
+                @if (video.site) {
+                  <span class="speaker">On {{ video.site }}</span>
+                }
+              </span>
+            </li>
+          }
+        </ul>
+      </section>
+    }
+
     <app-answer-review [questions]="graded.questions" />
   } @else if (question(); as q) {
     <section class="text-card">

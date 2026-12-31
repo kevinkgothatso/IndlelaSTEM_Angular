@@ -8,6 +8,7 @@ import {
   computed,
   inject,
   input,
+  linkedSignal,
   signal,
 } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
@@ -17,10 +18,14 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { RouterLink } from '@angular/router';
+import { Observable, map, of } from 'rxjs';
 import { Quiz, QuizCard, QuizResult } from '../../../core/quizzes/quizzes.models';
 import { QuizzesService } from '../../../core/quizzes/quizzes.service';
+import { readVideoLink } from '../../../core/videos/video-link';
+import { VideosService } from '../../../core/videos/videos.service';
 import { readApiError } from '../../../shared/api-errors';
 import { ConfirmDialog, ConfirmDialogData } from '../../../shared/confirm-dialog/confirm-dialog';
+import { CanLeave } from '../../../shared/leave-guard';
 import { AnswerReview } from '../../../shared/questions/answer-review';
 import { passLabel } from '../../../shared/questions/pass-mark';
 import { QuestionForm } from '../../../shared/questions/question-form';
@@ -48,9 +53,11 @@ import { ScoreSummary } from '../../../shared/questions/score-summary';
   templateUrl: './quiz-tab.html',
   styleUrl: './quiz-tab.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { '(window:beforeunload)': 'warnBeforeUnload($event)' },
 })
-export class QuizTab {
+export class QuizTab implements CanLeave {
   private readonly quizzesService = inject(QuizzesService);
+  private readonly videosService = inject(VideosService);
   private readonly dialog = inject(MatDialog);
   private readonly injector = inject(Injector);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
@@ -83,6 +90,28 @@ export class QuizTab {
   protected readonly total = computed(() => this.quiz()?.questions.length ?? 0);
   protected readonly unanswered = computed(() => this.total() - this.answers().size);
   protected readonly isLast = computed(() => this.index() === this.total() - 1);
+
+  /** True from the first result on, so that the videos are loaded once. */
+  private readonly showVideos = linkedSignal<boolean, boolean>({
+    source: () => this.result() !== null,
+    computation: (hasResult, previous) => hasResult || (previous?.value ?? false),
+  });
+
+  /** FR-QUIZ-07: the videos of the specialization. */
+  private readonly videos = rxResource({
+    params: () => (this.showVideos() ? this.slug() : undefined),
+    stream: ({ params: slug }) => this.videosService.getVideos(slug),
+  });
+  protected readonly videoLinks = computed(() =>
+    (this.videos.hasValue() ? this.videos.value() : []).map((video) => ({
+      id: video.id,
+      title: video.title,
+      speaker: [video.speakerName, video.speakerJobTitle].filter((text) => text).join(', '),
+      // An uploaded file opens in the browser's own player.
+      url: video.externalUrl ?? this.videosService.streamUrl(video.id),
+      site: video.externalUrl ? readVideoLink(video.externalUrl).site : null,
+    })),
+  );
 
   protected title(quiz: Pick<Quiz, 'type' | 'topicName'>): string {
     switch (quiz.type) {
@@ -155,11 +184,30 @@ export class QuizTab {
     });
   }
 
-  /** Back to the list. Asks first when there are answers that have not been submitted. */
+  hasUnsentAnswers(): boolean {
+    return this.quiz() !== null && this.result() === null && this.answers().size > 0;
+  }
+
+  /** Back to the list. */
   protected leave(): void {
-    if (this.result() || this.answers().size === 0) {
-      this.showList();
-      return;
+    this.canLeave().subscribe((confirmed) => {
+      if (confirmed) {
+        this.showList();
+      }
+    });
+  }
+
+  /** Closing or reloading the browser tab: the browser asks, in its own words. */
+  protected warnBeforeUnload(event: Event): void {
+    if (this.hasUnsentAnswers()) {
+      event.preventDefault();
+    }
+  }
+
+  /** Asks first when there are answers that have not been submitted (FR-QUIZ-18). */
+  canLeave(): Observable<boolean> {
+    if (!this.hasUnsentAnswers()) {
+      return of(true);
     }
     const data: ConfirmDialogData = {
       title: 'Leave this quiz?',
@@ -167,14 +215,10 @@ export class QuizTab {
       confirmLabel: 'Leave quiz',
       destructive: true,
     };
-    this.dialog
+    return this.dialog
       .open(ConfirmDialog, { data, maxWidth: 420 })
       .afterClosed()
-      .subscribe((confirmed) => {
-        if (confirmed) {
-          this.showList();
-        }
-      });
+      .pipe(map((confirmed) => confirmed === true));
   }
 
   private showList(): void {

@@ -1,7 +1,7 @@
 import { Location, NgTemplateOutlet } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
-import { ChangeDetectionStrategy, Component, computed, effect, inject, input, linkedSignal, signal } from '@angular/core';
-import { rxResource } from '@angular/core/rxjs-interop';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, input, linkedSignal, signal, viewChild } from '@angular/core';
+import { rxResource, takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -10,13 +10,15 @@ import { MatInputModule } from '@angular/material/input';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatTabsModule } from '@angular/material/tabs';
 import { Title } from '@angular/platform-browser';
-import { Router, RouterLink } from '@angular/router';
+import { NavigationCancel, Router, RouterLink } from '@angular/router';
+import { Observable, filter } from 'rxjs';
 import { AuthService } from '../../../core/auth/auth.service';
 import { QuizzesService } from '../../../core/quizzes/quizzes.service';
 import { SpecializationPage } from '../../../core/specializations/specializations.models';
 import { SpecializationsService } from '../../../core/specializations/specializations.service';
 import { readApiError } from '../../../shared/api-errors';
 import { ConfirmDialog, ConfirmDialogData } from '../../../shared/confirm-dialog/confirm-dialog';
+import { CanLeave } from '../../../shared/leave-guard';
 import { fullRand, shortRand, withArticle } from '../../../shared/rand';
 import { QuizTab } from '../quiz-tab/quiz-tab';
 import { VideosTab } from '../videos-tab/videos-tab';
@@ -48,7 +50,7 @@ const VIDEOS_TAB = 2;
   styleUrl: './specialization-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class SpecializationPageComponent {
+export class SpecializationPageComponent implements CanLeave {
   private readonly specializationsService = inject(SpecializationsService);
   private readonly router = inject(Router);
   private readonly title = inject(Title);
@@ -87,6 +89,8 @@ export class SpecializationPageComponent {
 
   private readonly value = computed(() => (this.page.hasValue() ? this.page.value() : undefined));
 
+  private readonly quizTab = viewChild(QuizTab);
+
   /** Filter for the careers list. */
   protected readonly careerSearch = signal('');
 
@@ -108,6 +112,15 @@ export class SpecializationPageComponent {
   protected readonly returnUrl = computed(() => this.tabUrl(this.selectedTab()));
 
   constructor() {
+    // When the user stays, the router puts back the address that the page was opened with. Show the
+    // address of the open tab again.
+    this.router.events
+      .pipe(
+        filter((event) => event instanceof NavigationCancel),
+        takeUntilDestroyed(),
+      )
+      .subscribe(() => queueMicrotask(() => this.location.replaceState(this.returnUrl())));
+
     effect(() => {
       const error = this.page.error();
       if (error instanceof HttpErrorResponse && error.status === 404) {
@@ -118,6 +131,12 @@ export class SpecializationPageComponent {
         this.title.setTitle(`${value.name} | Indlela STEM`);
       }
     });
+  }
+
+  /** FR-QUIZ-18: asks first when a quiz has answers that are not submitted, on whichever tab the user is. */
+  canLeave(): boolean | Observable<boolean> {
+    // After the session ended, the quiz cannot be submitted any more.
+    return !this.auth.isAuthenticated() || (this.quizTab()?.canLeave() ?? true);
   }
 
   /** Keeps the address in step with the tab, so it can be shared or refreshed. */
@@ -133,7 +152,11 @@ export class SpecializationPageComponent {
   protected confirmUnenrol(name: string): void {
     const data: ConfirmDialogData = {
       title: `Unenrol from ${name}?`,
-      message: 'Your quiz scores are kept. You can enrol again at any time.',
+      message:
+        'Your quiz scores are kept. You can enrol again at any time.' +
+        (this.quizTab()?.hasUnsentAnswers()
+          ? ' The answers of the quiz you are busy with have not been submitted and will be lost.'
+          : ''),
       confirmLabel: 'Unenrol',
     };
     this.dialog

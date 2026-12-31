@@ -8,6 +8,12 @@ export interface SpecializationPage {
   practitionerTitle: string | null;
   practitionerTitlePlural: string | null;
   overview: string | null;
+  /** What is studied at a tertiary institution (FR-SPC-03). */
+  tertiaryStudy: string | null;
+  /** What people in this field do every day at work (FR-SPC-04). */
+  dayToDayWork: string | null;
+  /** Running a business in this field (FR-SPC-05). */
+  businessOpportunities: string | null;
   /** Digital and physical tools, as short names. */
   tools: string[];
   /** Technologies and tools: the basic first paragraph. */
@@ -20,6 +26,8 @@ export interface SpecializationPage {
   subjectsNote: string | null;
   companies: string[];
   careers: Career[];
+  /** True when none were chosen yet, so that `careers` has all those of the STEM field. */
+  careersAreForField: boolean;
   institutions: string[];
 }
 
@@ -30,7 +38,7 @@ export interface SalaryRange {
   updatedYear: number | null;
 }
 
-/** A career in the STEM field, with its positions from the first job to the most senior. */
+/** A career that the specialization leads to, with its positions from the first job to the most senior. */
 export interface Career {
   slug: string;
   title: string;

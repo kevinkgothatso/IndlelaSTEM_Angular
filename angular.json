@@ -70,6 +70,7 @@
           },
           "defaultConfiguration": "development",
           "options": {
+            "port": 4300,
             "proxyConfig": "src/proxy.conf.json"
           }
         },

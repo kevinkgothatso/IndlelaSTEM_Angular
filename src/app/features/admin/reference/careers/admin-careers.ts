@@ -77,7 +77,7 @@ export class AdminCareers extends ReferenceList<CareerRow> {
     this.confirmDelete(
       row,
       row.title,
-      `It is removed from the Information tab of the specializations in ${row.fieldName}:`,
+      'It is removed from the Information tab of these specializations:',
     );
   }
 

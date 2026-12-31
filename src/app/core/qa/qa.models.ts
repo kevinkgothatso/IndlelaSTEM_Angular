@@ -49,11 +49,18 @@ export interface QaOptions {
   institutions: SelectItem[];
   tools: SelectItem[];
   companies: SelectItem[];
+  /** A specialization can only have those of its own STEM field. */
+  careers: CareerItem[];
   maxInstitutions: number;
   maxTools: number;
   maxCompanies: number;
+  maxCareers: number;
   maxVideos: number;
   maxVideoBytes: number;
+}
+
+export interface CareerItem extends SelectItem {
+  fieldId: string;
 }
 
 export type QuizTypeName = 'basic' | 'advanced' | 'specific';
@@ -97,6 +104,9 @@ export interface SaveSpecialization {
   name: string;
   cardIntro: string;
   overview: string;
+  tertiaryStudy: string;
+  dayToDayWork: string;
+  businessOpportunities: string;
   practitionerTitle: string | null;
   practitionerTitlePlural: string | null;
   subjects: { subjectId: number; isRequired: boolean }[];
@@ -107,6 +117,7 @@ export interface SaveSpecialization {
   toolsSummary: string | null;
   toolsDetail: string | null;
   companies: number[];
+  careers: number[];
   salaryMinAnnual: number | null;
   salaryMaxAnnual: number | null;
   salaryUpdatedYear: number | null;
@@ -118,10 +129,13 @@ export interface SaveSpecialization {
   rowVersion?: string;
 }
 
-export interface QaDetail extends Omit<SaveSpecialization, 'overview' | 'rowVersion'> {
+type LongText = 'overview' | 'tertiaryStudy' | 'dayToDayWork' | 'businessOpportunities';
+
+/** The long texts are null while they are not written yet. */
+export interface QaDetail
+  extends Omit<SaveSpecialization, LongText | 'rowVersion'>, Record<LongText, string | null> {
   id: string;
   slug: string;
   status: SpecializationStatus;
-  overview: string | null;
   rowVersion: string;
 }

@@ -1,0 +1,59 @@
+@if (career.isLoading()) {
+  <div class="page-loading"><mat-spinner diameter="40" aria-label="Loading" /></div>
+} @else if (career.hasValue()) {
+  @let page = career.value();
+  <header class="title-row">
+    <h1 class="section-title">{{ page.title }}</h1>
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a routerLink="/home">Home</a>
+      <span class="separator" aria-hidden="true">&rsaquo;</span>
+      <a [routerLink]="['/fields', page.fieldSlug]">{{ page.fieldName }}</a>
+      <span class="separator" aria-hidden="true">&rsaquo;</span>
+      <span aria-current="page">{{ page.title }}</span>
+    </nav>
+  </header>
+
+  <section class="text-card">
+    <h2 class="text-heading">What does this person do?</h2>
+    <p class="long-text">{{ page.description }}</p>
+  </section>
+
+  @if (page.positions.length > 0) {
+    <section class="text-card">
+      <h2 class="text-heading">Positions, from the first job to the most senior</h2>
+      <ol class="steps">
+        @for (position of page.positions; track $index) {
+          <li>{{ position }}</li>
+        }
+      </ol>
+    </section>
+  }
+
+  @if (page.specializations.length > 0) {
+    <h2 class="list-heading">Specializations that lead to this career</h2>
+    <div class="card-grid">
+      @for (spec of page.specializations; track spec.slug) {
+        <article class="info-card">
+          <h3>{{ spec.name }}</h3>
+          <p>{{ spec.cardIntro }}</p>
+          <a
+            mat-flat-button
+            class="card-action"
+            [routerLink]="['/specializations', spec.slug]"
+            [attr.aria-label]="'View ' + spec.name"
+            >View</a
+          >
+        </article>
+      }
+    </div>
+  } @else {
+    <p class="state-message">
+      No specializations are linked to this career yet.
+      <a [routerLink]="['/fields', page.fieldSlug]"
+        >See the specializations in {{ page.fieldName }}</a
+      >
+    </p>
+  }
+} @else if (career.error()) {
+  <p class="state-message">We could not load this career path. Please refresh the page.</p>
+}
