@@ -38,7 +38,7 @@ import { QaService } from '../../../../core/qa/qa.service';
 import { readApiError } from '../../../../shared/api-errors';
 import { ConfirmDialog, ConfirmDialogData } from '../../../../shared/confirm-dialog/confirm-dialog';
 
-/** Q and A list: search, filter, sort, hide, publish and delete specializations (FR-QA-01, 16, 17). */
+/** Admin list of specializations: search, filter, sort, hide, publish and delete specializations (FR-QA-01, 16, 17). */
 @Component({
   selector: 'app-qa-list',
   imports: [

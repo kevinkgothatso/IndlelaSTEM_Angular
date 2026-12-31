@@ -1,4 +1,10 @@
-/** Reference data that admins maintain: career paths and school subjects (FR-REF). */
+/**
+ * Reference data that admins maintain (FR-REF): career paths, and the lists of names that the
+ * specialization form chooses from.
+ */
+
+export type NameListType = 'subjects' | 'institutions' | 'tools' | 'companies';
+export type ReferenceType = 'careers' | NameListType;
 
 export interface ReferencePage<Row> {
   items: Row[];
@@ -41,16 +47,17 @@ export interface SaveCareer extends Omit<CareerDetail, 'id' | 'rowVersion'> {
   rowVersion?: string;
 }
 
-export interface SubjectRow {
+/** A school subject, institution, tool or company. */
+export interface NamedItem {
   id: number;
   name: string;
-  /** Specializations that require or recommend it. */
+  /** Specializations that use it. */
   specializationCount: number;
   updatedAtUtc: string;
   rowVersion: string;
 }
 
-export interface SaveSubject {
+export interface SaveName {
   name: string;
   rowVersion?: string;
 }

@@ -1,5 +1,5 @@
 import { DatePipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { ReactiveFormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -11,18 +11,19 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSortModule } from '@angular/material/sort';
 import { MatTableModule } from '@angular/material/table';
 import { MatTooltipModule } from '@angular/material/tooltip';
-import { Observable, filter } from 'rxjs';
-import {
-  ReferencePage,
-  ReferenceQuery,
-  SubjectRow,
-} from '../../../../core/reference/reference.models';
+import { ActivatedRoute } from '@angular/router';
+import { filter } from 'rxjs';
+import { NamedItem } from '../../../../core/reference/reference.models';
 import { ReferenceList } from '../reference-list';
-import { SubjectDialog } from './subject-dialog';
+import { NameDialog, NameDialogData } from './name-dialog';
+import { NameListPage } from './name-lists';
 
-/** Admin list of senior certificate subjects (FR-REF-05, 07 and 08). */
+/**
+ * Admin page for one list of names: school subjects, institutions, tools or companies (FR-REF-05 to 10).
+ * The route says which one.
+ */
 @Component({
-  selector: 'app-admin-subjects',
+  selector: 'app-admin-names',
   imports: [
     DatePipe,
     ReactiveFormsModule,
@@ -37,31 +38,30 @@ import { SubjectDialog } from './subject-dialog';
     MatTableModule,
     MatTooltipModule,
   ],
-  templateUrl: './admin-subjects.html',
+  templateUrl: './admin-names.html',
   styleUrl: '../reference-list.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class AdminSubjects extends ReferenceList<SubjectRow> {
-  protected readonly type = 'subjects';
+export class AdminNames extends ReferenceList<NamedItem> {
+  protected readonly list: NameListPage;
   protected readonly columns = ['name', 'specializations', 'updated', 'actions'];
 
   constructor() {
-    super('name');
+    const list = inject(ActivatedRoute).snapshot.data['list'] as NameListPage;
+    super(list.type, 'name');
+    this.list = list;
   }
 
-  protected fetch(query: ReferenceQuery): Observable<ReferencePage<SubjectRow>> {
-    return this.reference.getSubjects(query);
-  }
-
-  protected openDialog(row?: SubjectRow): void {
+  protected openDialog(row?: NamedItem): void {
+    const data: NameDialogData = { existing: row ?? null, list: this.list };
     this.dialog
-      .open(SubjectDialog, { data: row ?? null, width: '480px', maxWidth: '95vw' })
+      .open(NameDialog, { data, width: '480px', maxWidth: '95vw' })
       .afterClosed()
-      .pipe(filter((saved): saved is SubjectRow => !!saved))
+      .pipe(filter((saved): saved is NamedItem => !!saved))
       .subscribe((saved) => this.finish(`"${saved.name}" ${row ? 'saved' : 'added'}.`));
   }
 
-  protected remove(row: SubjectRow): void {
-    this.confirmDelete(row, row.name, 'It is removed from the school subjects of:');
+  protected remove(row: NamedItem): void {
+    this.confirmDelete(row, row.name, `It is removed from the ${this.list.plural} of:`);
   }
 }

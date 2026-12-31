@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
 import { adminGuard, authGuard, guestGuard, testYourselfGuard } from './core/auth/auth.guards';
+import { NAME_LISTS } from './features/admin/reference/names/name-lists';
 import { leaveGuard } from './shared/leave-guard';
 
 const qaForm = () => import('./features/admin/qa/qa-form/qa-form').then((m) => m.QaForm);
@@ -141,19 +142,19 @@ export const routes: Routes = [
           },
           {
             // FR-QA
-            path: 'qa',
+            path: 'specializations',
             loadComponent: () =>
               import('./features/admin/qa/qa-list/qa-list').then((m) => m.QaList),
-            title: 'Q and A | Indlela STEM',
+            title: 'Specializations | Indlela STEM',
           },
           {
-            path: 'qa/new',
+            path: 'specializations/new',
             canDeactivate: [leaveGuard],
             loadComponent: qaForm,
             title: 'Add specialization | Indlela STEM',
           },
           {
-            path: 'qa/:id',
+            path: 'specializations/:id',
             canDeactivate: [leaveGuard],
             loadComponent: qaForm,
             title: 'Edit specialization | Indlela STEM',
@@ -173,14 +174,13 @@ export const routes: Routes = [
               ),
             title: 'Career paths | Indlela STEM',
           },
-          {
-            path: 'reference/subjects',
+          ...Object.values(NAME_LISTS).map((list) => ({
+            path: `reference/${list.type}`,
             loadComponent: () =>
-              import('./features/admin/reference/subjects/admin-subjects').then(
-                (m) => m.AdminSubjects,
-              ),
-            title: 'School subjects | Indlela STEM',
-          },
+              import('./features/admin/reference/names/admin-names').then((m) => m.AdminNames),
+            data: { list },
+            title: `${list.heading} | Indlela STEM`,
+          })),
           {
             // FR-USR
             path: 'users',
@@ -189,7 +189,10 @@ export const routes: Routes = [
             title: 'Users | Indlela STEM',
           },
           { path: 'reference', pathMatch: 'full', redirectTo: 'reference/fields' },
-          { path: '', pathMatch: 'full', redirectTo: 'qa' },
+          // The addresses from before the page was called Specializations.
+          { path: 'qa', pathMatch: 'full', redirectTo: 'specializations' },
+          { path: 'qa/:id', redirectTo: 'specializations/:id' },
+          { path: '', pathMatch: 'full', redirectTo: 'specializations' },
         ],
       },
       {

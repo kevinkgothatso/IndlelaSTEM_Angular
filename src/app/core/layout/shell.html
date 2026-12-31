@@ -34,6 +34,10 @@
           <span matListItemTitle>Logout</span>
         </a>
       } @else {
+        <a mat-list-item routerLink="/home" routerLinkActive="active-item" (click)="drawerOpen.set(false)">
+          <mat-icon matListItemIcon>home</mat-icon>
+          <span matListItemTitle>Home</span>
+        </a>
         <a mat-list-item routerLink="/login" (click)="drawerOpen.set(false)">
           <mat-icon matListItemIcon>login</mat-icon>
           <span matListItemTitle>Login</span>

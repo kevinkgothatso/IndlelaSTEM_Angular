@@ -4,14 +4,21 @@ import { MatButtonModule } from '@angular/material/button';
 import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
-import { SubjectRow } from '../../../../core/reference/reference.models';
+import { NamedItem } from '../../../../core/reference/reference.models';
 import { ReferenceService } from '../../../../core/reference/reference.service';
 import { readApiError } from '../../../../shared/api-errors';
 import { ruleMessage, textRule } from '../../../../shared/text-rule';
+import { NameListPage } from './name-lists';
 
-/** Create or edit a school subject (FR-REF-05). Closes with the saved subject. */
+export interface NameDialogData {
+  /** null to add one. */
+  existing: NamedItem | null;
+  list: NameListPage;
+}
+
+/** Create or edit one name on a list (FR-REF-05 to 10). Closes with the saved item. */
 @Component({
-  selector: 'app-subject-dialog',
+  selector: 'app-name-dialog',
   imports: [
     ReactiveFormsModule,
     MatButtonModule,
@@ -20,7 +27,7 @@ import { ruleMessage, textRule } from '../../../../shared/text-rule';
     MatInputModule,
   ],
   template: `
-    <h2 mat-dialog-title>{{ existing ? 'Edit subject' : 'Add subject' }}</h2>
+    <h2 mat-dialog-title>{{ existing ? 'Edit' : 'Add' }} {{ list.noun }}</h2>
     <form [formGroup]="form" (ngSubmit)="save()" novalidate>
       <mat-dialog-content class="dialog-content">
         @if (error(); as message) {
@@ -31,7 +38,7 @@ import { ruleMessage, textRule } from '../../../../shared/text-rule';
           <input
             matInput
             formControlName="name"
-            maxlength="100"
+            [maxlength]="list.maxLength"
             autocomplete="off"
             cdkFocusInitial
           />
@@ -51,14 +58,16 @@ import { ruleMessage, textRule } from '../../../../shared/text-rule';
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class SubjectDialog {
+export class NameDialog {
   private readonly reference = inject(ReferenceService);
-  private readonly dialogRef = inject(MatDialogRef<SubjectDialog, SubjectRow>);
-  protected readonly existing = inject<SubjectRow | null>(MAT_DIALOG_DATA);
+  private readonly dialogRef = inject(MatDialogRef<NameDialog, NamedItem>);
+  private readonly data = inject<NameDialogData>(MAT_DIALOG_DATA);
+  protected readonly existing = this.data.existing;
+  protected readonly list = this.data.list;
   protected readonly ruleMessage = ruleMessage;
 
   protected readonly form = inject(FormBuilder).nonNullable.group({
-    name: [this.existing?.name ?? '', textRule('a name', { min: 2, max: 100 })],
+    name: [this.existing?.name ?? '', textRule('a name', { min: 2, max: this.list.maxLength })],
   });
   protected readonly saving = signal(false);
   protected readonly error = signal('');
@@ -73,11 +82,11 @@ export class SubjectDialog {
     this.error.set('');
     const name = this.form.getRawValue().name.trim();
     const save$ = this.existing
-      ? this.reference.updateSubject(this.existing.id, {
+      ? this.reference.updateName(this.list.type, this.existing.id, {
           name,
           rowVersion: this.existing.rowVersion,
         })
-      : this.reference.createSubject({ name });
+      : this.reference.createName(this.list.type, { name });
 
     save$.subscribe({
       next: (saved) => this.dialogRef.close(saved),

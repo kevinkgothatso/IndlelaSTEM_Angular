@@ -1,13 +1,13 @@
 <div class="header">
   <div>
-    <h1 class="section-title">Q and A</h1>
+    <h1 class="section-title">Specializations</h1>
     <p class="page-intro">
       Add and edit specializations with their information, quizzes and videos. Hidden
       specializations are not shown to users. One without a Basic quiz says "Coming soon" and cannot
       be opened.
     </p>
   </div>
-  <a mat-flat-button routerLink="/admin/qa/new">
+  <a mat-flat-button routerLink="/admin/specializations/new">
     <mat-icon>add</mat-icon>
     Add specialization
   </a>
@@ -91,7 +91,7 @@
         <ng-container matColumnDef="name">
           <th mat-header-cell *matHeaderCellDef mat-sort-header>Specialization</th>
           <td mat-cell *matCellDef="let row">
-            <a [routerLink]="['/admin/qa', row.id]">{{ row.name }}</a>
+            <a [routerLink]="['/admin/specializations', row.id]">{{ row.name }}</a>
             @if (!row.hasBasicQuiz) {
               <span class="tag">No Basic quiz yet</span>
             }
@@ -142,7 +142,7 @@
               <mat-icon>more_vert</mat-icon>
             </button>
             <mat-menu #menu="matMenu" xPosition="before">
-              <a mat-menu-item [routerLink]="['/admin/qa', row.id]">
+              <a mat-menu-item [routerLink]="['/admin/specializations', row.id]">
                 <mat-icon>edit</mat-icon>
                 <span>Edit</span>
               </a>

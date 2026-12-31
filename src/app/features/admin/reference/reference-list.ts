@@ -7,7 +7,6 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 import { Sort } from '@angular/material/sort';
 import {
   EMPTY,
-  Observable,
   Subject,
   catchError,
   debounceTime,
@@ -20,12 +19,13 @@ import {
   AffectedSpecialization,
   ReferencePage,
   ReferenceQuery,
+  ReferenceType,
 } from '../../../core/reference/reference.models';
-import { ReferenceService, ReferenceType } from '../../../core/reference/reference.service';
+import { ReferenceService } from '../../../core/reference/reference.service';
 import { readApiError } from '../../../shared/api-errors';
 import { ConfirmDialog, ConfirmDialogData } from '../../../shared/confirm-dialog/confirm-dialog';
 
-/** What the career paths and school subjects lists share: paging, search, sort and delete (FR-REF-07, 08). */
+/** What the career paths page and the pages of names share: paging, search, sort and delete (FR-REF-07, 08). */
 @Directive()
 export abstract class ReferenceList<Row extends { id: string | number }> {
   protected readonly reference = inject(ReferenceService);
@@ -48,17 +48,17 @@ export abstract class ReferenceList<Row extends { id: string | number }> {
 
   private readonly loadRequests = new Subject<void>();
 
-  protected abstract readonly type: ReferenceType;
-  protected abstract fetch(query: ReferenceQuery): Observable<ReferencePage<Row>>;
-
-  constructor(defaultSort: string) {
+  constructor(
+    protected readonly type: ReferenceType,
+    defaultSort: string,
+  ) {
     this.query.update((query) => ({ ...query, sort: defaultSort }));
 
     // switchMap drops the answer to an older search when a newer one has started.
     this.loadRequests
       .pipe(
         switchMap(() =>
-          this.fetch(this.query()).pipe(
+          this.reference.getPage<Row>(this.type, this.query()).pipe(
             catchError(() => {
               this.loading.set(false);
               this.loadError.set(true);
