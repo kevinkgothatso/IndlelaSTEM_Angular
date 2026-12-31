@@ -1,5 +1,6 @@
 import { moveItemInArray } from '@angular/cdk/drag-drop';
 import { StepperSelectionEvent } from '@angular/cdk/stepper';
+import { NgTemplateOutlet } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -44,8 +45,9 @@ import { readApiError } from '../../../../shared/api-errors';
 import { ConfirmDialog, ConfirmDialogData } from '../../../../shared/confirm-dialog/confirm-dialog';
 import { CanLeave } from '../../../../shared/leave-guard';
 import { fileSize } from '../../../../shared/file-size';
+import { ListPicker } from '../../../../shared/list-picker/list-picker';
 import { shortRand } from '../../../../shared/rand';
-import { TextListInput } from '../../../../shared/text-list-input/text-list-input';
+import { SearchSelect } from '../../../../shared/search-select/search-select';
 import { ruleMessage, textOrNull, textRule } from '../../../../shared/text-rule';
 import { ItemList, ListItem } from '../item-list/item-list';
 import { QuestionDialog, QuestionDialogData } from '../question-dialog/question-dialog';
@@ -79,6 +81,7 @@ const QUIZ_TYPES: { value: QuizTypeName; label: string; description: string }[] 
   selector: 'app-qa-form',
   imports: [
     ItemList,
+    ListPicker,
     MatButtonModule,
     MatFormFieldModule,
     MatIconModule,
@@ -86,14 +89,18 @@ const QUIZ_TYPES: { value: QuizTypeName; label: string; description: string }[] 
     MatProgressSpinnerModule,
     MatSelectModule,
     MatStepperModule,
+    NgTemplateOutlet,
     ReactiveFormsModule,
     RouterLink,
-    TextListInput,
+    SearchSelect,
   ],
   templateUrl: './qa-form.html',
   styleUrl: './qa-form.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { '(window:beforeunload)': 'warnBeforeUnload($event)' },
+  host: {
+    '(window:beforeunload)': 'warnBeforeUnload($event)',
+    '(window:focus)': 'refreshOptions()',
+  },
 })
 export class QaForm implements CanLeave {
   private readonly qaService = inject(QaService);
@@ -129,11 +136,11 @@ export class QaForm implements CanLeave {
       requiredSubjects: [[] as number[]],
       recommendedSubjects: [[] as number[]],
       subjectsNote: ['', textRule('a note', { max: 500, required: false })],
-      institutions: [[] as string[], listRule('at least one institution')],
-      tools: [[] as string[], listRule('at least one tool')],
+      institutions: [[] as number[], listRule('at least one institution')],
+      tools: [[] as number[], listRule('at least one tool')],
       toolsSummary: ['', textRule('a text', { max: 8000, required: false })],
       toolsDetail: ['', textRule('a text', { max: 8000, required: false })],
-      companies: [[] as string[]],
+      companies: [[] as number[]],
       salaryMinAnnual: [null as number | null, wholeNumber(0, 2_147_483_647)],
       salaryMaxAnnual: [null as number | null, wholeNumber(0, 2_147_483_647)],
       salaryUpdatedYear: [null as number | null, wholeNumber(2000, 2100)],
@@ -237,6 +244,20 @@ export class QaForm implements CanLeave {
     });
   }
 
+  /** The admin opened the page of one of the lists in a new tab, to add something that was missing. */
+  protected readonly listOpened = signal(false);
+
+  /** Back in this tab: what was added there can now be chosen. */
+  protected refreshOptions(): void {
+    if (this.listOpened()) {
+      this.listOpened.set(false);
+      this.qaService.getOptions().subscribe({
+        next: (options) => this.options.set(options),
+        error: () => this.listOpened.set(true), // try again the next time
+      });
+    }
+  }
+
   private fill(spec: QaDetail): void {
     const subjects = (isRequired: boolean) =>
       spec.subjects.filter((s) => s.isRequired === isRequired).map((s) => s.subjectId);
@@ -297,7 +318,7 @@ export class QaForm implements CanLeave {
     return ruleMessage(this.form.controls[name]);
   }
 
-  /** The typed lists show their message only after the admin tried to continue. */
+  /** The lists show their message only after the admin tried to continue. */
   protected listMessage(name: 'institutions' | 'tools' | 'companies'): string {
     return this.checked() ? this.message(name) : '';
   }
@@ -470,7 +491,7 @@ export class QaForm implements CanLeave {
       next: (spec) => {
         this.saved = true;
         this.snackBar.open(this.savedMessage(spec.name, !existing), 'Close', { duration: 5000 });
-        this.router.navigateByUrl('/admin/qa');
+        this.router.navigateByUrl('/admin/specializations');
       },
       error: (err: unknown) => {
         this.saving.set(false);
@@ -544,7 +565,7 @@ function chosen({ value }: AbstractControl<string>): ValidationErrors | null {
 }
 
 function listRule(what: string): ValidatorFn {
-  return (control) => (control.value.length > 0 ? null : { message: `Enter ${what}.` });
+  return (control) => (control.value.length > 0 ? null : { message: `Choose ${what}.` });
 }
 
 function wholeNumber(min: number, max: number): ValidatorFn {

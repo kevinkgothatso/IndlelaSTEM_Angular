@@ -5,24 +5,24 @@ import { environment } from '../../../environments/environment';
 import {
   AffectedSpecialization,
   CareerDetail,
-  CareerRow,
+  NameListType,
+  NamedItem,
   ReferencePage,
   ReferenceQuery,
+  ReferenceType,
   SaveCareer,
-  SaveSubject,
-  SubjectRow,
+  SaveName,
 } from './reference.models';
 
-export type ReferenceType = 'careers' | 'subjects';
-
-/** Admin maintenance of career paths and school subjects (FR-REF). */
+/** Admin maintenance of career paths and the lists of names (FR-REF). */
 @Injectable({ providedIn: 'root' })
 export class ReferenceService {
   private readonly http = inject(HttpClient);
   private readonly baseUrl = `${environment.apiUrl}/admin`;
 
-  getCareers(query: ReferenceQuery): Observable<ReferencePage<CareerRow>> {
-    return this.http.get<ReferencePage<CareerRow>>(`${this.baseUrl}/careers`, {
+  /** One page of a list: `CareerRow` for career paths, `NamedItem` for the others. */
+  getPage<Row>(type: ReferenceType, query: ReferenceQuery): Observable<ReferencePage<Row>> {
+    return this.http.get<ReferencePage<Row>>(`${this.baseUrl}/${type}`, {
       params: toParams(query),
     });
   }
@@ -39,18 +39,12 @@ export class ReferenceService {
     return this.http.put<CareerDetail>(`${this.baseUrl}/careers/${id}`, request);
   }
 
-  getSubjects(query: ReferenceQuery): Observable<ReferencePage<SubjectRow>> {
-    return this.http.get<ReferencePage<SubjectRow>>(`${this.baseUrl}/subjects`, {
-      params: toParams(query),
-    });
+  createName(type: NameListType, request: SaveName): Observable<NamedItem> {
+    return this.http.post<NamedItem>(`${this.baseUrl}/${type}`, request);
   }
 
-  createSubject(request: SaveSubject): Observable<SubjectRow> {
-    return this.http.post<SubjectRow>(`${this.baseUrl}/subjects`, request);
-  }
-
-  updateSubject(id: number, request: SaveSubject): Observable<SubjectRow> {
-    return this.http.put<SubjectRow>(`${this.baseUrl}/subjects/${id}`, request);
+  updateName(type: NameListType, id: number, request: SaveName): Observable<NamedItem> {
+    return this.http.put<NamedItem>(`${this.baseUrl}/${type}/${id}`, request);
   }
 
   /** The specializations that change when the item is deleted (FR-REF-08). */

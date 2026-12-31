@@ -3,7 +3,7 @@
     {{ id() ? existing()?.name || 'Edit specialization' : 'Add specialization' }}
   </h1>
   <nav class="breadcrumb" aria-label="Breadcrumb">
-    <a routerLink="/admin/qa">Q and A</a>
+    <a routerLink="/admin/specializations">Specializations</a>
     <span class="separator" aria-hidden="true">&rsaquo;</span>
     <span aria-current="page">{{ id() ? 'Edit' : 'Add' }}</span>
   </nav>
@@ -17,7 +17,7 @@
 } @else if (options(); as choices) {
   @if (existing()?.status === 'Hidden') {
     <p class="notice">
-      This specialization is hidden. Publish it from the Q and A list when it is ready.
+      This specialization is hidden. Publish it from the list of specializations when it is ready.
     </p>
   }
   @if (problems().length > 0) {
@@ -107,31 +107,23 @@
           <h2 class="text-heading">School subjects</h2>
           <p class="muted">Choose at least one subject, required or recommended.</p>
           <div class="pair">
-            <mat-form-field appearance="outline">
-              <mat-label>Required</mat-label>
-              <mat-select formControlName="requiredSubjects" multiple>
-                @for (subject of choices.subjects; track subject.id) {
-                  <mat-option
-                    [value]="subject.id"
-                    [disabled]="recommendedSubjects().includes(subject.id)"
-                    >{{ subject.name }}</mat-option
-                  >
-                }
-              </mat-select>
-            </mat-form-field>
-            <mat-form-field appearance="outline">
-              <mat-label>Recommended</mat-label>
-              <mat-select formControlName="recommendedSubjects" multiple>
-                @for (subject of choices.subjects; track subject.id) {
-                  <mat-option
-                    [value]="subject.id"
-                    [disabled]="requiredSubjects().includes(subject.id)"
-                    >{{ subject.name }}</mat-option
-                  >
-                }
-              </mat-select>
-            </mat-form-field>
+            <app-search-select
+              label="Required"
+              formControlName="requiredSubjects"
+              [options]="choices.subjects"
+              [disabledIds]="recommendedSubjects()"
+            />
+            <app-search-select
+              label="Recommended"
+              formControlName="recommendedSubjects"
+              [options]="choices.subjects"
+              [disabledIds]="requiredSubjects()"
+            />
           </div>
+          <ng-container
+            [ngTemplateOutlet]="missing"
+            [ngTemplateOutletContext]="{ path: 'subjects', page: 'School subjects' }"
+          />
           @if (checked() && form.hasError('subjects')) {
             <p class="field-error subjects-error" role="alert">
               Choose at least one school subject.
@@ -149,26 +141,32 @@
         <!-- FR-QA-08 -->
         <section class="text-card">
           <h2 class="text-heading">Tertiary institutions</h2>
-          <app-text-list-input
+          <app-list-picker
             formControlName="institutions"
-            label="Institution that offers this specialization"
-            placeholder="University of Cape Town"
+            label="Institutions that offer this specialization"
+            [options]="choices.institutions"
             [max]="choices.maxInstitutions"
-            [maxLength]="200"
             [error]="listMessage('institutions')"
+          />
+          <ng-container
+            [ngTemplateOutlet]="missing"
+            [ngTemplateOutletContext]="{ path: 'institutions', page: 'Tertiary institutions' }"
           />
         </section>
 
         <!-- FR-QA-09 -->
         <section class="text-card">
           <h2 class="text-heading">Technologies and tools</h2>
-          <app-text-list-input
+          <app-list-picker
             formControlName="tools"
-            label="Digital or physical tool"
-            placeholder="Visual Studio Code"
+            label="Digital and physical tools"
+            [options]="choices.tools"
             [max]="choices.maxTools"
-            [maxLength]="100"
             [error]="listMessage('tools')"
+          />
+          <ng-container
+            [ngTemplateOutlet]="missing"
+            [ngTemplateOutletContext]="{ path: 'tools', page: 'Technologies and tools' }"
           />
           <mat-form-field appearance="outline" subscriptSizing="dynamic" class="after-list">
             <mat-label>How the tools are used (optional)</mat-label>
@@ -186,12 +184,16 @@
 
         <section class="text-card">
           <h2 class="text-heading">Notable companies (optional)</h2>
-          <app-text-list-input
+          <app-list-picker
             formControlName="companies"
-            label="Company"
+            label="Companies"
+            [options]="choices.companies"
             [max]="choices.maxCompanies"
-            [maxLength]="150"
             [error]="listMessage('companies')"
+          />
+          <ng-container
+            [ngTemplateOutlet]="missing"
+            [ngTemplateOutletContext]="{ path: 'companies', page: 'Companies' }"
           />
         </section>
 
@@ -237,7 +239,7 @@
         </section>
 
         <div class="stage-actions">
-          <a mat-button routerLink="/admin/qa">Cancel</a>
+          <a mat-button routerLink="/admin/specializations">Cancel</a>
           @if (existing()) {
             <button mat-stroked-button type="button" [disabled]="saving()" (click)="submit()">
               {{ saving() ? 'Saving...' : 'Save changes' }}
@@ -347,3 +349,13 @@
 } @else {
   <div class="page-loading"><mat-spinner diameter="40" aria-label="Loading" /></div>
 }
+
+<ng-template #missing let-path="path" let-page="page">
+  <p class="muted missing">
+    Not in the list?
+    <a [routerLink]="['/admin/reference', path]" target="_blank" (click)="listOpened.set(true)"
+      >Add it under {{ page }}</a
+    >
+    (opens a new tab).
+  </p>
+</ng-template>

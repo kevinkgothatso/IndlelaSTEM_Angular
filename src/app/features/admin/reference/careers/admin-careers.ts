@@ -13,14 +13,9 @@ import { MatSelectModule } from '@angular/material/select';
 import { MatSortModule } from '@angular/material/sort';
 import { MatTableModule } from '@angular/material/table';
 import { MatTooltipModule } from '@angular/material/tooltip';
-import { EMPTY, Observable, catchError, filter } from 'rxjs';
+import { EMPTY, catchError, filter } from 'rxjs';
 import { FieldsService } from '../../../../core/fields/fields.service';
-import {
-  CareerDetail,
-  CareerRow,
-  ReferencePage,
-  ReferenceQuery,
-} from '../../../../core/reference/reference.models';
+import { CareerDetail, CareerRow } from '../../../../core/reference/reference.models';
 import { readApiError } from '../../../../shared/api-errors';
 import { ReferenceList } from '../reference-list';
 import { CareerDialog, CareerDialogData } from './career-dialog';
@@ -48,12 +43,11 @@ import { CareerDialog, CareerDialogData } from './career-dialog';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AdminCareers extends ReferenceList<CareerRow> {
-  protected readonly type = 'careers';
   protected readonly columns = ['title', 'field', 'positions', 'updated', 'actions'];
   protected readonly fields = signal<{ id: string; name: string }[]>([]);
 
   constructor() {
-    super('title');
+    super('careers', 'title');
     inject(FieldsService)
       .getAdminFields()
       .pipe(
@@ -61,10 +55,6 @@ export class AdminCareers extends ReferenceList<CareerRow> {
         takeUntilDestroyed(),
       )
       .subscribe((fields) => this.fields.set(fields));
-  }
-
-  protected fetch(query: ReferenceQuery): Observable<ReferencePage<CareerRow>> {
-    return this.reference.getCareers(query);
   }
 
   protected openDialog(row?: CareerRow): void {

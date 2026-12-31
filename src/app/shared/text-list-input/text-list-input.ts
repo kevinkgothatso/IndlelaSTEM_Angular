@@ -27,7 +27,7 @@ import { MatInputModule } from '@angular/material/input';
 
 /**
  * Builds a list one text at a time: type a text, press Enter, and it appears in the list below, ready
- * for the next one (FR-QA-08, FR-QA-09). A form control whose value is string[]. It is invalid while
+ * for the next one (FR-REF-01). A form control whose value is string[]. It is invalid while
  * there is text in the box that has not been added, so that nothing typed is lost.
  */
 @Component({

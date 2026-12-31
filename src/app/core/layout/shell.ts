@@ -71,6 +71,7 @@ export class Shell {
 
   /** Account menu for every logged-in user (FR-AUTH-10). */
   protected readonly userLinks: NavLink[] = [
+    { label: 'Home', path: '/home', icon: 'home' },
     { label: 'Grading', path: '/grading', icon: 'grading' },
     { label: 'Account', path: '/account', icon: 'person' },
   ];
@@ -78,10 +79,17 @@ export class Shell {
   /** Extra account menu items for admins (FR-AUTH-10). */
   protected readonly adminLinks: NavLink[] = [
     { label: 'Stats', path: '/admin/stats', icon: 'insights' },
-    { label: 'Q and A', path: '/admin/qa', icon: 'edit_note' },
+    { label: 'Specializations', path: '/admin/specializations', icon: 'edit_note' },
     { label: 'STEM fields', path: '/admin/reference/fields', icon: 'category' },
     { label: 'Career paths', path: '/admin/reference/careers', icon: 'work' },
     { label: 'School subjects', path: '/admin/reference/subjects', icon: 'school' },
+    {
+      label: 'Tertiary institutions',
+      path: '/admin/reference/institutions',
+      icon: 'account_balance',
+    },
+    { label: 'Technologies and tools', path: '/admin/reference/tools', icon: 'build' },
+    { label: 'Companies', path: '/admin/reference/companies', icon: 'business' },
     { label: 'Users', path: '/admin/users', icon: 'group' },
   ];
 

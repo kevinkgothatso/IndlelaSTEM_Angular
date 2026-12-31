@@ -12,6 +12,12 @@ const options: QaOptions = {
     { id: 1, name: 'Mathematics' },
     { id: 2, name: 'Physical Sciences' },
   ],
+  institutions: [
+    { id: 11, name: 'Eduvos' },
+    { id: 12, name: 'Rhodes University' },
+  ],
+  tools: [{ id: 21, name: 'Docker' }],
+  companies: [],
   maxInstitutions: 15,
   maxTools: 15,
   maxCompanies: 30,
@@ -47,8 +53,8 @@ const detail = (questions: QaQuestion[]): QaDetail => ({
     { subjectId: 2, isRequired: false },
   ],
   subjectsNote: null,
-  institutions: ['Eduvos'],
-  tools: ['Docker'],
+  institutions: [11],
+  tools: [21],
   toolsSummary: null,
   toolsDetail: null,
   companies: [],
@@ -111,8 +117,8 @@ describe('QaForm', () => {
     for (const text of [
       'Choose a STEM field.',
       'Enter a name.',
-      'Enter at least one institution.',
-      'Enter at least one tool.',
+      'Choose at least one institution.',
+      'Choose at least one tool.',
       'Choose at least one school subject.',
     ]) {
       expect(el().textContent).toContain(text);
@@ -158,8 +164,8 @@ describe('QaForm', () => {
     expect(save.request.body.questions.map((q: QaQuestion) => q.id)).toEqual([3, 2, 1]);
     expect(save.request.body).toMatchObject({
       rowVersion: 'v1',
-      institutions: ['Eduvos'],
-      tools: ['Docker'],
+      institutions: [11],
+      tools: [21],
       subjects: [
         { subjectId: 1, isRequired: true },
         { subjectId: 2, isRequired: false },
@@ -167,7 +173,7 @@ describe('QaForm', () => {
     });
     save.flush(detail([]));
     await settle();
-    expect(navigate).toHaveBeenCalledWith('/admin/qa');
+    expect(navigate).toHaveBeenCalledWith('/admin/specializations');
     expect(fixture.componentInstance.hasUnsavedChanges()).toBe(false);
   });
 
@@ -184,5 +190,20 @@ describe('QaForm', () => {
     expect(el().querySelector('.dialog-error')?.textContent).toContain(
       '"Question number 1": Too short.',
     );
+  });
+
+  it('loads the lists again after the admin added something in another tab', async () => {
+    await open(detail([question(1, 'basic')]));
+    window.dispatchEvent(new Event('focus')); // nothing was opened yet, so no request
+    const link = el().querySelector<HTMLAnchorElement>('a[href="/admin/reference/institutions"]')!;
+    link.addEventListener('click', (event) => event.preventDefault()); // jsdom has no tabs
+    link.click();
+    window.dispatchEvent(new Event('focus'));
+    http
+      .expectOne(`${base}/options`)
+      .flush({ ...options, institutions: [{ id: 11, name: 'Eduvos (Pty) Ltd' }] });
+    await settle();
+    expect(el().textContent).toContain('Eduvos (Pty) Ltd');
+    expect(fixture.componentInstance.hasUnsavedChanges()).toBe(false);
   });
 });

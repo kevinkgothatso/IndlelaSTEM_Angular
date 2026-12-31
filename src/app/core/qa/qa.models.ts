@@ -1,8 +1,10 @@
-/** Q and A: admins create and edit specializations (FR-QA). */
+import { SelectItem } from '../../shared/search-select/search-select';
+
+/** Admins create and edit specializations (FR-QA). */
 
 export type SpecializationStatus = 'Published' | 'Hidden';
 
-/** One row of the Q and A list (FR-QA-01). */
+/** One row of the admin list of specializations (FR-QA-01). */
 export interface QaRow {
   id: string;
   slug: string;
@@ -43,7 +45,10 @@ export interface QaListQuery {
 /** The choices and limits of the form. They come from the API, so that a limit is changed in one place. */
 export interface QaOptions {
   fields: { id: string; name: string }[];
-  subjects: { id: number; name: string }[];
+  subjects: SelectItem[];
+  institutions: SelectItem[];
+  tools: SelectItem[];
+  companies: SelectItem[];
   maxInstitutions: number;
   maxTools: number;
   maxCompanies: number;
@@ -96,11 +101,12 @@ export interface SaveSpecialization {
   practitionerTitlePlural: string | null;
   subjects: { subjectId: number; isRequired: boolean }[];
   subjectsNote: string | null;
-  institutions: string[];
-  tools: string[];
+  /** Ids from the lists in `QaOptions`, in the order users see the tools and companies. */
+  institutions: number[];
+  tools: number[];
   toolsSummary: string | null;
   toolsDetail: string | null;
-  companies: string[];
+  companies: number[];
   salaryMinAnnual: number | null;
   salaryMaxAnnual: number | null;
   salaryUpdatedYear: number | null;

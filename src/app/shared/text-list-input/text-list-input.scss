@@ -7,13 +7,27 @@
   align-items: flex-start;
   gap: 12px;
 
-  mat-form-field {
+  mat-form-field,
+  app-search-select {
     flex: 1;
     min-width: 0;
   }
 
   .add {
     margin-top: 10px;
+  }
+}
+
+/* On a phone the names need the full width, so Add goes below the drop-down. */
+@media (max-width: 600px) {
+  .entry:has(app-search-select) {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+
+    .add {
+      align-self: flex-start;
+    }
   }
 }
 
